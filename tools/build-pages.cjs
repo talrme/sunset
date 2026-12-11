@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=poster-motion">
+<link rel="stylesheet" href="${base}assets/style.css?v=poster-years">
 </head>`;
 }
 
@@ -60,6 +60,11 @@ function livingPoster(base) {
       <img class="poster-backdrop" src="${base}assets/living-poster-background.webp" width="1083" height="1452" alt="">
       <div class="poster-horizon-glow" aria-hidden="true"></div>
       <div class="poster-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div>
+      <div class="poster-year-nav" role="group" aria-label="Change poster year">
+        <button class="poster-year-step" id="poster-previous-year" type="button" aria-label="Previous year"></button>
+        <span id="poster-year" aria-live="polite" aria-atomic="true"></span>
+        <button class="poster-year-step" id="poster-next-year" type="button" aria-label="Next year"></button>
+      </div>
       <div class="poster-graph">
         <canvas id="poster-plot" aria-hidden="true"></canvas>
         <div class="poster-marker" aria-hidden="true"><img src="${base}assets/living-poster-sun.webp" width="192" height="192" alt=""></div>
@@ -129,8 +134,8 @@ ${header(base)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-motion" defer></script>` : ""}
-<script src="${base}assets/app.js?v=poster-motion" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-years" defer></script>` : ""}
+<script src="${base}assets/app.js?v=poster-years" defer></script>
 </body></html>
 `;
 }

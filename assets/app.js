@@ -55,7 +55,9 @@
   const clockMinutes = (entry, view = mode) => Math.round(clockSeconds(entry, view) / 60);
   const zoneLabel = (entry) => mode === "local" && entry.offset === -7 ? "PDT" : "PST";
   const posterRoot = byId("living-poster");
-  const poster = posterRoot && window.createSunsetPoster(posterRoot, setDate, clockSeconds);
+  const poster = posterRoot && window.createSunsetPoster(posterRoot, {
+    selectDate: setDate, selectYear: setYear, clockSeconds, firstYear, lastYear
+  });
   const posterDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
   const pad = (value) => String(value).padStart(2, "0");
 

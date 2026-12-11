@@ -1,9 +1,12 @@
-window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockSeconds) {
+window.createSunsetPoster = function createSunsetPoster(root, { selectDate, selectYear, clockSeconds, firstYear, lastYear }) {
   const canvas = root.querySelector("#poster-plot");
   const slider = root.querySelector("#poster-scrubber");
   const marker = root.querySelector(".poster-marker");
   const todayButton = root.querySelector("#poster-today");
   const ruler = root.querySelector(".poster-ruler");
+  const yearLabel = root.querySelector("#poster-year");
+  const previousYear = root.querySelector("#poster-previous-year");
+  const nextYear = root.querySelector("#poster-next-year");
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let state;
   let plot;
@@ -113,6 +116,7 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
       entries.forEach((entry) => {
         if (entry.date.getUTCDate() !== 1) return;
         if (mobile && entry.month % 2 && entry.month !== 11) return;
+        if (width < 285 && entry.month === 10) return;
         context.textAlign = entry.index === 0 ? "left" : "center";
         context.fillText(months[entry.month], x(entry.index), bottom + (mobile ? 11 : 15));
       });
@@ -187,12 +191,19 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
 
   slider.addEventListener("input", () => chooseDay(Number(slider.value), true));
   todayButton.addEventListener("click", () => selectDate(state.today));
+  previousYear.addEventListener("click", () => selectYear(state.selected.year - 1));
+  nextYear.addEventListener("click", () => selectYear(state.selected.year + 1));
   new ResizeObserver(paint).observe(canvas);
 
   return {
     update(entries, selected, mode, today, currentLabel) {
       const previous = state?.selected;
       state = { entries, selected, mode, today };
+      if (previous?.year !== selected.year) {
+        yearLabel.textContent = selected.year;
+        previousYear.disabled = selected.year <= firstYear;
+        nextYear.disabled = selected.year >= lastYear;
+      }
       slider.max = entries.length - 1;
       slider.value = selected.index;
       slider.setAttribute("aria-valuetext", currentLabel);

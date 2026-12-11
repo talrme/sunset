@@ -53,7 +53,7 @@
 
   const clockSeconds = (entry, view = mode) => entry.seconds + 3600 * (view === "local" ? entry.offset : -8);
   const clockMinutes = (entry, view = mode) => Math.round(clockSeconds(entry, view) / 60);
-  const zoneLabel = (entry) => mode === "local" && entry.offset === -7 ? "PDT" : "PST";
+  const zoneSuffix = (entry) => poster ? "" : mode === "local" && entry.offset === -7 ? " PDT" : " PST";
   const posterRoot = byId("living-poster");
   const poster = posterRoot && window.createSunsetPoster(posterRoot, {
     selectDate: setDate, selectYear: setYear, clockSeconds, firstYear, lastYear
@@ -122,20 +122,22 @@
     byId("hero-date").textContent = poster ? posterDate.format(day.date) : dateLabel;
     byId("hero-time").textContent = digits;
     byId("hero-time").dateTime = new Date(day.timestamp).toISOString();
-    byId("hero-period").textContent = period + " " + zoneLabel(day);
+    byId("hero-period").textContent = period + zoneSuffix(day);
     byId("date-picker").value = day.iso;
     byId("year").value = day.year;
     byId("previous").disabled = day.iso === firstDate;
     byId("next").disabled = day.iso === lastDate;
     byId("today").disabled = !validDate(oaklandToday);
-    byId("chart-time").textContent = time + " " + zoneLabel(day);
+    byId("chart-time").textContent = time + zoneSuffix(day);
     byId("chart-date").textContent = fullDate.format(day.date);
     byId("scrubber").max = entries.length - 1;
     byId("scrubber").value = day.index;
     const currentLabel = fullDate.format(day.date) + ", " + time;
     byId("scrubber").setAttribute("aria-valuetext", currentLabel);
     poster?.update(entries, day, mode, validDate(oaklandToday) ? oaklandToday : "", currentLabel);
-    byId("clock-note").textContent = mode === "local" ? "Shaded dates are on daylight saving time (PDT)." : "All dates use Pacific Standard Time (UTC−8).";
+    byId("clock-note").textContent = mode === "local"
+      ? "Shaded dates are on daylight saving time" + (poster ? "." : " (PDT).")
+      : "All dates use Pacific Standard Time (UTC−8).";
     updateMilestone("earliest", extrema(entries, (a, b) => a < b));
     updateMilestone("latest", extrema(entries, (a, b) => a > b));
     renderTable(entries);
@@ -163,7 +165,7 @@
         dateButton.textContent = tableDate.format(entry.date);
         dateButton.dataset.date = entry.iso;
         dateCell.append(dateButton);
-        tr.insertCell().textContent = timeText(clockMinutes(entry)) + " " + zoneLabel(entry);
+        tr.insertCell().textContent = timeText(clockMinutes(entry)) + zoneSuffix(entry);
         tr.insertCell().textContent = delta;
         tableRows.set(entry.iso, tr);
         rows.append(tr);
@@ -286,9 +288,9 @@
       context.font = "bold 34px Georgia";
       context.fillText("Oakland sunsets · " + current.year, left, 42);
       context.font = "16px system-ui";
-      const subtitle = chartName + "  ·  " + (mode === "local" ? "Oakland local time" : "Fixed PST (UTC−8)");
+      const subtitle = chartName + "  ·  " + (mode === "local" ? "Oakland local time" : poster ? "Fixed standard time (UTC−8)" : "Fixed PST (UTC−8)");
       context.fillText(style === "seasons" ? subtitle + "  ·  Monthly ranges and means" : subtitle, left, 72);
-      const foot = shortDate.format(current.date) + " · " + timeText(clockMinutes(current)) + " " + zoneLabel(current);
+      const foot = shortDate.format(current.date) + " · " + timeText(clockMinutes(current)) + zoneSuffix(current);
       context.fillText(foot + (mode === "local" ? "     |     Shading marks daylight saving time" : ""), left, height - 27);
     } else {
       const description = style === "seasons" ? " Blocks show monthly ranges and dots show monthly means." : "";

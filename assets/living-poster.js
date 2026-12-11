@@ -201,8 +201,14 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
       state = { entries, selected, mode, today };
       if (previous?.year !== selected.year) {
         yearLabel.textContent = selected.year;
-        previousYear.disabled = selected.year <= firstYear;
-        nextYear.disabled = selected.year >= lastYear;
+        for (const [button, year, direction] of [
+          [previousYear, selected.year - 1, "Previous"],
+          [nextYear, selected.year + 1, "Next"]
+        ]) {
+          button.disabled = year < firstYear || year > lastYear;
+          button.textContent = button.disabled ? "" : year;
+          button.setAttribute("aria-label", button.disabled ? direction + " year" : direction + " year, " + year);
+        }
       }
       slider.max = entries.length - 1;
       slider.value = selected.index;

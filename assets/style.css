@@ -279,15 +279,17 @@ td button:hover { text-decoration: underline; }
   color: #ffe0a7; font: 700 clamp(1rem, 4.2cqi, 1.85rem) Georgia, serif; font-variant-numeric: tabular-nums;
 }
 .poster-year-step {
-  display: grid; place-items: center; width: clamp(36px, 7cqi, 44px); min-height: clamp(36px, 7cqi, 44px);
-  padding: 0; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.1cqi, 8px);
+  width: clamp(58px, 13cqi, 89px); min-height: clamp(36px, 7cqi, 44px);
+  padding: 0; color: inherit; background: transparent; border: 1px solid transparent; border-radius: 999px;
+  font: 700 clamp(.75rem, 2.45cqi, 1.15rem) Georgia, serif; font-variant-numeric: tabular-nums;
   -webkit-tap-highlight-color: transparent;
 }
 .poster-year-step::after {
   content: ""; width: clamp(6px, 1.5cqi, 10px); height: clamp(6px, 1.5cqi, 10px);
   border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg);
 }
-#poster-previous-year::after { transform: rotate(-135deg); }
+#poster-previous-year::after { transform: rotate(-135deg); order: -1; }
 .poster-year-step:hover:not(:disabled) { background: #ffa85620; border-color: #ffc78472; }
 .poster-year-step:active:not(:disabled) { background: #ffa85632; }
 .poster-year-step:focus-visible { outline-color: #fff0c9; outline-offset: -2px; }

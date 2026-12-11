@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=poster-years">
+<link rel="stylesheet" href="${base}assets/style.css?v=poster-labels">
 </head>`;
 }
 
@@ -100,7 +100,7 @@ ${header(base)}
   <section class="forecast" id="forecast" aria-labelledby="forecast-title">
     <div class="section-head">
       <div><p class="eyebrow">The long game</p><h2 id="forecast-title">Your year in sunsets.</h2></div>
-      <div class="field-row">${design.poster ? "" : yearControl}<label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">Fixed PST (UTC−8)</option></select></label></div>
+      <div class="field-row">${design.poster ? "" : yearControl}<label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">${design.poster ? "Fixed standard time (UTC−8)" : "Fixed PST (UTC−8)"}</option></select></label></div>
     </div>
     <div class="milestones">
       <div class="milestone earliest"><span aria-hidden="true">◒</span><div><p>Earliest sunset <span>· Early bedtime club</span></p><button id="earliest" class="milestone-button"></button></div></div>
@@ -134,8 +134,8 @@ ${header(base)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-years" defer></script>` : ""}
-<script src="${base}assets/app.js?v=poster-years" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-labels" defer></script>` : ""}
+<script src="${base}assets/app.js?v=poster-labels" defer></script>
 </body></html>
 `;
 }

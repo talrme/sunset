@@ -25,9 +25,10 @@
   const params = new URLSearchParams(location.search);
   const cache = new Map();
   const plot = byId("plot");
+  const posterRoot = byId("living-poster");
   const colors = getComputedStyle(document.body);
   let current;
-  let mode = params.get("clock") === "pst" ? "standard" : "local";
+  let mode = !posterRoot && params.get("clock") === "pst" ? "standard" : "local";
   let tableKey = "";
   let tableRows = new Map();
 
@@ -53,10 +54,13 @@
 
   const clockSeconds = (entry, view = mode) => entry.seconds + 3600 * (view === "local" ? entry.offset : -8);
   const clockMinutes = (entry, view = mode) => Math.round(clockSeconds(entry, view) / 60);
-  const zoneSuffix = (entry) => poster ? "" : mode === "local" && entry.offset === -7 ? " PDT" : " PST";
-  const posterRoot = byId("living-poster");
+  const zoneSuffix = (entry) => mode === "local" && entry.offset === -7 ? " PDT" : " PST";
   const poster = posterRoot && window.createSunsetPoster(posterRoot, {
     selectDate: setDate, selectYear: setYear, getUpcomingYear, clockSeconds, firstYear, lastYear
+  });
+  const posterCalendar = posterRoot && window.createPosterCalendar(byId("calendar"), {
+    selectDate: setDate, getEntry, getMilestones, firstDate, lastDate,
+    formatTime: (entry) => timeText(clockMinutes(entry))
   });
   const posterDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
   const pad = (value) => String(value).padStart(2, "0");
@@ -70,11 +74,15 @@
     return pad(Math.floor(minutes / 60)) + ":" + pad(minutes % 60);
   }
 
-  function setDate(value, updateUrl = true) {
-    if (!validDate(value)) return;
+  function getEntry(value) {
     const date = utcDate(value);
     const year = date.getUTCFullYear();
-    current = getYear(year)[(+date - Date.UTC(year, 0, 1)) / dayMs];
+    return getYear(year)[(+date - Date.UTC(year, 0, 1)) / dayMs];
+  }
+
+  function setDate(value, updateUrl = true) {
+    if (!validDate(value)) return;
+    current = getEntry(value);
     render();
     if (updateUrl) syncUrl();
   }
@@ -85,6 +93,7 @@
     else url.searchParams.set("date", current.iso);
     if (mode === "standard") url.searchParams.set("clock", "pst");
     else url.searchParams.delete("clock");
+    if (url.href === location.href) return;
     try { history.replaceState(null, "", url); } catch { /* Date selection also works for local files. */ }
   }
 
@@ -121,6 +130,13 @@
     return entries.reduce((best, entry) => compare(clockSeconds(entry), clockSeconds(best)) ? entry : best);
   }
 
+  function getMilestones(entries) {
+    return {
+      earliest: extrema(entries, (a, b) => a < b),
+      latest: extrema(entries, (a, b) => a > b)
+    };
+  }
+
   function updateMilestone(id, entry) {
     const element = byId(id);
     element.textContent = timeText(clockMinutes(entry)) + " · " + shortDate.format(entry.date);
@@ -137,7 +153,14 @@
     byId("hero-date").textContent = poster ? posterDate.format(day.date) : dateLabel;
     byId("hero-time").textContent = digits;
     byId("hero-time").dateTime = new Date(day.timestamp).toISOString();
-    byId("hero-period").textContent = period + zoneSuffix(day);
+    byId("hero-period").textContent = poster ? period : period + zoneSuffix(day);
+    const currentLabel = fullDate.format(day.date) + ", " + time;
+    if (poster) {
+      const visibleToday = validDate(oaklandToday) ? oaklandToday : "";
+      const shownEntries = poster.update(entries, day, mode, visibleToday, currentLabel);
+      posterCalendar.update(shownEntries, day, visibleToday);
+      return;
+    }
     byId("date-picker").value = day.iso;
     byId("year").value = day.year;
     byId("previous").disabled = day.iso === firstDate;
@@ -147,14 +170,13 @@
     byId("chart-date").textContent = fullDate.format(day.date);
     byId("scrubber").max = entries.length - 1;
     byId("scrubber").value = day.index;
-    const currentLabel = fullDate.format(day.date) + ", " + time;
     byId("scrubber").setAttribute("aria-valuetext", currentLabel);
-    poster?.update(entries, day, mode, validDate(oaklandToday) ? oaklandToday : "", currentLabel);
     byId("clock-note").textContent = mode === "local"
-      ? "Shaded dates are on daylight saving time" + (poster ? "." : " (PDT).")
+      ? "Shaded dates are on daylight saving time (PDT)."
       : "All dates use Pacific Standard Time (UTC−8).";
-    updateMilestone("earliest", extrema(entries, (a, b) => a < b));
-    updateMilestone("latest", extrema(entries, (a, b) => a > b));
+    const { earliest, latest } = getMilestones(entries);
+    updateMilestone("earliest", earliest);
+    updateMilestone("latest", latest);
     renderTable(entries);
     drawPlot();
   }
@@ -303,7 +325,7 @@
       context.font = "bold 34px Georgia";
       context.fillText("Oakland sunsets · " + current.year, left, 42);
       context.font = "16px system-ui";
-      const subtitle = chartName + "  ·  " + (mode === "local" ? "Oakland local time" : poster ? "Fixed standard time (UTC−8)" : "Fixed PST (UTC−8)");
+      const subtitle = chartName + "  ·  " + (mode === "local" ? "Oakland local time" : "Fixed PST (UTC−8)");
       context.fillText(style === "seasons" ? subtitle + "  ·  Monthly ranges and means" : subtitle, left, 72);
       const foot = shortDate.format(current.date) + " · " + timeText(clockMinutes(current)) + zoneSuffix(current);
       context.fillText(foot + (mode === "local" ? "     |     Shading marks daylight saving time" : ""), left, height - 27);
@@ -363,12 +385,18 @@
     download(new Blob([rows.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }), "oakland-sunsets-2026-2076.csv");
   }
 
+  if (poster) {
+    const initial = today();
+    setDate(validDate(initial) ? initial : initial > lastDate ? lastDate : firstDate, false);
+    if (params.has("date") || params.has("clock")) syncUrl();
+    return;
+  }
+
   byId("year").replaceChildren(...years.map((year) => new Option(year, year)));
   byId("month").replaceChildren(...months.map((month, index) => new Option(month, index)));
   byId("clock-mode").value = mode;
-  const initial = poster ? today() : params.get("date") || today();
+  const initial = params.get("date") || today();
   setDate(validDate(initial) ? initial : today() > lastDate ? lastDate : firstDate, false);
-  if (poster && params.has("date")) syncUrl();
   byId("previous").addEventListener("click", () => moveDay(-1));
   byId("next").addEventListener("click", () => moveDay(1));
   byId("today").addEventListener("click", () => setDate(today()));

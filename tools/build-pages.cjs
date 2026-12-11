@@ -15,14 +15,14 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=sun-rays">
+<link rel="stylesheet" href="${base}assets/style.css?v=poster-table">
 </head>`;
 }
 
-function header(base, gallery = false) {
+function header(base, gallery = false, poster = false) {
   return `<header class="top frame">
   <a class="brand" href="${base}"><img src="${base}assets/sunset.svg" alt="" width="36" height="36"> Sunset<span>.</span></a>
-  <nav aria-label="Main navigation">${gallery ? `<a href="${base}">Oakland forecast</a>` : '<a href="#forecast">Forecast</a><a href="#calendar">Calendar</a>'}
+  <nav aria-label="Main navigation">${gallery ? `<a href="${base}">Oakland forecast</a>` : poster ? '<a href="#calendar">Dates</a>' : '<a href="#forecast">Forecast</a><a href="#calendar">Calendar</a>'}
     <a class="design-link" href="${base}designs.html"${gallery ? ' aria-current="page"' : ""}>Designs <span>${designs.length}</span></a>
   </nav>
 </header>`;
@@ -87,28 +87,48 @@ function livingPoster(base) {
         <label><input type="radio" name="poster-view" value="year" checked><span>Year view</span></label>
         <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
       </fieldset>
-      <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"> <span>Special days</span></label>
-      <p id="poster-instructions">Drag the graph or slider.</p>
-      ${yearControl}
+      <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"><span><b aria-hidden="true">✦</b> Special days</span></label>
+      <p id="poster-instructions" class="sr-only">Drag the graph or use the slider to select a date.</p>
     </div>
   </section>`;
 }
 
-function page(design, base) {
-  return `${head(`Sunset · ${design.name}`, base)}
-<body data-theme="${design.id}">
-<a class="skip" href="#main">Skip to content</a>
-${header(base)}
-<main id="main" class="frame">
-  ${design.poster ? livingPoster(base) : standardHero(design)}
-  <div class="quick" aria-label="Move between dates">
+function posterDates() {
+  return `<section id="calendar" class="poster-dates" aria-label="Oakland sunset dates">
+    <div class="poster-milestones" aria-label="Earliest and latest sunsets in the chart">
+      <button class="poster-milestone" id="poster-earliest" type="button">
+        <span aria-hidden="true" class="poster-milestone-icon">◐</span>
+        <span><span class="poster-milestone-label">Earliest sunset</span><strong></strong><small></small></span>
+      </button>
+      <button class="poster-milestone" id="poster-latest" type="button">
+        <span aria-hidden="true" class="poster-milestone-icon">✷</span>
+        <span><span class="poster-milestone-label">Latest sunset</span><strong></strong><small></small></span>
+      </button>
+    </div>
+    <div class="poster-table">
+      <div class="poster-table-bar">
+        <div class="poster-table-readout"><span id="poster-table-date"></span><strong id="poster-table-time"></strong></div>
+        <button id="poster-table-today" type="button" aria-label="Jump to today in the table"><span aria-hidden="true">↶</span> Today</button>
+      </div>
+      <table class="poster-date-list">
+        <caption class="sr-only">Daily sunset times in Oakland local time</caption>
+        <thead class="sr-only"><tr><th scope="col">Date</th><th scope="col">Sunset</th></tr></thead>
+        <tbody id="poster-date-rows"></tbody>
+      </table>
+      <div class="poster-table-more"><button type="button" id="poster-load-dates">Show more dates</button></div>
+    </div>
+  </section>`;
+}
+
+function standardContent(base) {
+  return `  <div class="quick" aria-label="Move between dates">
     <div class="quick-buttons"><button id="previous" aria-label="Previous day">−1 day</button><button id="today">Today</button><button id="next" aria-label="Next day">+1 day</button></div>
     <label class="date-field" for="date-picker">Jump to a date <input id="date-picker" type="date" min="2026-01-01" max="2076-12-31" required></label>
   </div>
   <section class="forecast" id="forecast" aria-labelledby="forecast-title">
     <div class="section-head">
       <div><p class="eyebrow">The long game</p><h2 id="forecast-title">Your year in sunsets.</h2></div>
-      <div class="field-row">${design.poster ? "" : yearControl}<label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">${design.poster ? "Fixed standard time (UTC−8)" : "Fixed PST (UTC−8)"}</option></select></label></div>
+      <div class="field-row">${yearControl}<label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">Fixed PST (UTC−8)</option></select></label></div>
     </div>
     <div class="milestones">
       <div class="milestone earliest"><span aria-hidden="true">◒</span><div><p>Earliest sunset <span>· Early bedtime club</span></p><button id="earliest" class="milestone-button"></button></div></div>
@@ -138,12 +158,22 @@ ${header(base)}
       <figcaption>January through December 2027 in Oakland local time. Tap or click the poster to open it full size.</figcaption>
     </figure>
   </details>
-  <footer class="foot"><a href="${base}designs.html">Browse all ${designs.length} designs</a><details><summary>Where do these times come from?</summary><p>Sunset estimates use NOAA solar equations at 37.8044° N, 122.2712° W with a standard sea-level horizon. Terrain and weather can shift the visible time. Oakland local time uses your browser’s America/Los_Angeles time-zone rules, which could change before 2076. Sunset times display to the nearest minute. Annual earliest and latest dates use the underlying seconds.</p><p><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA calculation details</a></p></details></footer>
+  <footer class="foot"><a href="${base}designs.html">Browse all ${designs.length} designs</a><details><summary>Where do these times come from?</summary><p>Sunset estimates use NOAA solar equations at 37.8044° N, 122.2712° W with a standard sea-level horizon. Terrain and weather can shift the visible time. Oakland local time uses your browser’s America/Los_Angeles time-zone rules, which could change before 2076. Sunset times display to the nearest minute. Annual earliest and latest dates use the underlying seconds.</p><p><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA calculation details</a></p></details></footer>`;
+}
+
+function page(design, base) {
+  return `${head(`Sunset · ${design.name}`, base)}
+<body data-theme="${design.id}">
+<a class="skip" href="#main">Skip to content</a>
+${header(base, false, design.poster)}
+<main id="main" class="frame">
+  ${design.poster ? livingPoster(base) + "\n" + posterDates() : standardHero(design) + "\n" + standardContent(base)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=special-days" defer></script>` : ""}
-<script src="${base}assets/app.js?v=special-days" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-table" defer></script>
+<script src="${base}assets/poster-calendar.js?v=poster-table" defer></script>` : ""}
+<script src="${base}assets/app.js?v=poster-table" defer></script>
 </body></html>
 `;
 }

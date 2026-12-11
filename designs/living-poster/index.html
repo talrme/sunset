@@ -7,13 +7,13 @@
 <title>Sunset · Living Poster</title>
 <link rel="icon" href="../../assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-192.png">
-<link rel="stylesheet" href="../../assets/style.css?v=sun-rays">
+<link rel="stylesheet" href="../../assets/style.css?v=poster-table">
 </head>
 <body data-theme="living-poster">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top frame">
   <a class="brand" href="../../"><img src="../../assets/sunset.svg" alt="" width="36" height="36"> Sunset<span>.</span></a>
-  <nav aria-label="Main navigation"><a href="#forecast">Forecast</a><a href="#calendar">Calendar</a>
+  <nav aria-label="Main navigation"><a href="#calendar">Dates</a>
     <a class="design-link" href="../../designs.html">Designs <span>11</span></a>
   </nav>
 </header>
@@ -51,52 +51,38 @@
         <label><input type="radio" name="poster-view" value="year" checked><span>Year view</span></label>
         <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
       </fieldset>
-      <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"> <span>Special days</span></label>
-      <p id="poster-instructions">Drag the graph or slider.</p>
-      <label>Year <select id="year"></select></label>
+      <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"><span><b aria-hidden="true">✦</b> Special days</span></label>
+      <p id="poster-instructions" class="sr-only">Drag the graph or use the slider to select a date.</p>
     </div>
   </section>
-  <div class="quick" aria-label="Move between dates">
-    <div class="quick-buttons"><button id="previous" aria-label="Previous day">−1 day</button><button id="today">Today</button><button id="next" aria-label="Next day">+1 day</button></div>
-    <label class="date-field" for="date-picker">Jump to a date <input id="date-picker" type="date" min="2026-01-01" max="2076-12-31" required></label>
-  </div>
-  <section class="forecast" id="forecast" aria-labelledby="forecast-title">
-    <div class="section-head">
-      <div><p class="eyebrow">The long game</p><h2 id="forecast-title">Your year in sunsets.</h2></div>
-      <div class="field-row"><label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">Fixed standard time (UTC−8)</option></select></label></div>
+<section id="calendar" class="poster-dates" aria-label="Oakland sunset dates">
+    <div class="poster-milestones" aria-label="Earliest and latest sunsets in the chart">
+      <button class="poster-milestone" id="poster-earliest" type="button">
+        <span aria-hidden="true" class="poster-milestone-icon">◐</span>
+        <span><span class="poster-milestone-label">Earliest sunset</span><strong></strong><small></small></span>
+      </button>
+      <button class="poster-milestone" id="poster-latest" type="button">
+        <span aria-hidden="true" class="poster-milestone-icon">✷</span>
+        <span><span class="poster-milestone-label">Latest sunset</span><strong></strong><small></small></span>
+      </button>
     </div>
-    <div class="milestones">
-      <div class="milestone earliest"><span aria-hidden="true">◒</span><div><p>Earliest sunset <span>· Early bedtime club</span></p><button id="earliest" class="milestone-button"></button></div></div>
-      <div class="milestone latest"><span aria-hidden="true">☀</span><div><p>Latest sunset <span>· One more lap</span></p><button id="latest" class="milestone-button"></button></div></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-top"><div id="chart-selected"><strong id="chart-time"></strong><span id="chart-date"></span></div>
-        <label class="chart-control">Graph <select id="chart-style"><option value="curve">Sunset curve</option><option value="ribbons">Daily ribbons</option><option value="seasons">Season blocks</option></select></label>
+    <div class="poster-table">
+      <div class="poster-table-bar">
+        <div class="poster-table-readout"><span id="poster-table-date"></span><strong id="poster-table-time"></strong></div>
+        <button id="poster-table-today" type="button" aria-label="Jump to today in the table"><span aria-hidden="true">↶</span> Today</button>
       </div>
-      <canvas id="plot" role="img" aria-label="Graph of daily sunset times"></canvas>
-      <label class="scrubber-label" for="scrubber">Scrub through the year</label>
-      <input id="scrubber" type="range" min="0" value="0" step="1">
-      <div class="chart-footer"><span id="clock-note"></span><button id="save-chart">Save graph as PNG</button></div>
+      <table class="poster-date-list">
+        <caption class="sr-only">Daily sunset times in Oakland local time</caption>
+        <thead class="sr-only"><tr><th scope="col">Date</th><th scope="col">Sunset</th></tr></thead>
+        <tbody id="poster-date-rows"></tbody>
+      </table>
+      <div class="poster-table-more"><button type="button" id="poster-load-dates">Show more dates</button></div>
     </div>
   </section>
-  <section id="calendar" class="calendar" aria-labelledby="calendar-title">
-    <div class="section-head"><div><p class="eyebrow">Every single evening</p><h2 id="calendar-title">Sunset calendar.</h2></div><button id="save-data">Download all data (CSV)</button></div>
-    <div class="table-card">
-      <div class="table-controls"><button id="previous-month" aria-label="Previous month">Prev</button><label class="month-select"><span class="sr-only">Month</span><select id="month"></select></label><button id="next-month" aria-label="Next month">Next</button></div>
-      <table><caption id="table-caption" class="sr-only"></caption><thead><tr><th scope="col">Date</th><th scope="col">Sunset</th><th scope="col">Day to day</th></tr></thead><tbody id="days"></tbody></table>
-    </div>
-  </section>
-  <details class="sunset-poster" id="poster">
-    <summary>View the Oakland sunset poster</summary>
-    <figure>
-      <a href="../../assets/oakland-sunset-poster-2027.webp" aria-label="Open the Oakland sunset poster at full size"><img src="../../assets/oakland-sunset-poster-2027.webp" width="1083" height="1452" loading="lazy" alt="Illustrated Oakland poster of 2027 sunset times. March 2 at 6:04 PM, July 11 at 8:33 PM, July 26 at 8:23 PM, and September 14 at 7:19 PM. The latest sunset is June 28 at 8:35 PM and the earliest is December 6 at 4:50 PM. Daylight saving starts March 14 and ends November 7."></a>
-      <figcaption>January through December 2027 in Oakland local time. Tap or click the poster to open it full size.</figcaption>
-    </figure>
-  </details>
-  <footer class="foot"><a href="../../designs.html">Browse all 11 designs</a><details><summary>Where do these times come from?</summary><p>Sunset estimates use NOAA solar equations at 37.8044° N, 122.2712° W with a standard sea-level horizon. Terrain and weather can shift the visible time. Oakland local time uses your browser’s America/Los_Angeles time-zone rules, which could change before 2076. Sunset times display to the nearest minute. Annual earliest and latest dates use the underlying seconds.</p><p><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA calculation details</a></p></details></footer>
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="../../assets/sunsets.js" defer></script>
-<script src="../../assets/living-poster.js?v=special-days" defer></script>
-<script src="../../assets/app.js?v=special-days" defer></script>
+<script src="../../assets/living-poster.js?v=poster-table" defer></script>
+<script src="../../assets/poster-calendar.js?v=poster-table" defer></script>
+<script src="../../assets/app.js?v=poster-table" defer></script>
 </body></html>

@@ -351,6 +351,7 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
         moveSun(selectedIndex);
         if (specialToggle.checked) updateSpecialSelection(selectedIndex);
       }
+      return entries;
     }
   };
 };

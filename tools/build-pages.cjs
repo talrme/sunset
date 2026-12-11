@@ -114,7 +114,7 @@ function livingPoster(base) {
         <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
       </fieldset>
       <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"><span><b aria-hidden="true">✦</b> Special days</span></label>
-      <p id="poster-instructions" class="sr-only">Hover over the graph with a mouse, drag on a touch screen, or use the slider to select a date.</p>
+      <p id="poster-instructions" class="sr-only">Click or drag the graph, or use the slider to select a date.</p>
     </div>
   </section>`;
 }
@@ -222,7 +222,7 @@ function page(design, base, isDefault = false) {
   const scripts = simplified ? [
     "display-settings.js",
     "poster-calendar.js?v=display-settings",
-    ...(design.poster ? ["living-poster.js?v=display-settings"] : [])
+    ...(design.poster ? ["living-poster.js?v=click-drag"] : [])
   ].map((file) => `<script src="${base}assets/${file}" defer></script>`).join("\n") : "";
   return `${head(`Sunset · ${design.name}`, base)}
 <body data-theme="${design.id}"${isDefault ? ' data-sunset-default' : ""}>
@@ -234,7 +234,7 @@ ${simplified ? displayHeader(base, design.compact) : header(base)}
 ${simplified ? displaySettings(design, base) + "\n" : ""}<noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
 ${scripts}
-<script src="${base}assets/app.js?v=display-settings" defer></script>
+<script src="${base}assets/app.js?v=click-drag" defer></script>
 </body></html>
 `;
 }

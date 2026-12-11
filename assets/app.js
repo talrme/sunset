@@ -423,7 +423,7 @@
       if (event.button === 0) plot.setPointerCapture(event.pointerId);
     });
     plot.addEventListener("pointermove", (event) => {
-      if (event.pointerType === "mouse" || event.buttons === 1) selectPlotDay(event);
+      if (plot.hasPointerCapture(event.pointerId) && event.buttons === 1) selectPlotDay(event);
     });
     new ResizeObserver(drawPlot).observe(plot);
   }

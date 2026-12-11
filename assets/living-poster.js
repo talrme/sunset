@@ -291,10 +291,6 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
     canvas.setPointerCapture(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (!pointer && event.pointerType === "mouse" && event.buttons === 0) {
-      pickPointer(event, true);
-      return;
-    }
     if (event.pointerId !== pointer?.id) return;
     if (Math.abs(event.clientX - pointer.x) > 5) pointer.dragging = true;
     if (pointer.dragging) pickPointer(event, true);

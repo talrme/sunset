@@ -88,7 +88,7 @@ function livingPoster(base) {
         <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
       </fieldset>
       <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"><span><b aria-hidden="true">✦</b> Special days</span></label>
-      <p id="poster-instructions" class="sr-only">Drag the graph or use the slider to select a date.</p>
+      <p id="poster-instructions" class="sr-only">Hover over the graph with a mouse, drag on a touch screen, or use the slider to select a date.</p>
     </div>
   </section>`;
 }
@@ -171,7 +171,7 @@ ${header(base, false, design.poster)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-table" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=hover-drag" defer></script>
 <script src="${base}assets/poster-calendar.js?v=sticky-year" defer></script>` : ""}
 <script src="${base}assets/app.js?v=poster-table" defer></script>
 </body></html>

@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=poster-labels">
+<link rel="stylesheet" href="${base}assets/style.css?v=poster-range">
 </head>`;
 }
 
@@ -55,11 +55,12 @@ function standardHero(design) {
 
 function livingPoster(base) {
   return `<section class="living-poster" id="living-poster" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="sr-only">Oakland sunset times throughout the year</h1>
+    <h1 id="hero-title" class="sr-only">Oakland sunset times</h1>
     <div class="poster-stage">
-      <img class="poster-backdrop" src="${base}assets/living-poster-background.webp" width="1083" height="1452" alt="">
+      <img class="poster-backdrop" src="${base}assets/living-poster-sky.webp" width="1083" height="1452" alt="">
       <div class="poster-horizon-glow" aria-hidden="true"></div>
       <div class="poster-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span><span>✧</span><span>✦</span></div>
+      <div class="poster-meteors" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="poster-year-nav" role="group" aria-label="Change poster year">
         <button class="poster-year-step" id="poster-previous-year" type="button" aria-label="Previous year"></button>
         <span id="poster-year" aria-live="polite" aria-atomic="true"></span>
@@ -67,20 +68,25 @@ function livingPoster(base) {
       </div>
       <div class="poster-graph">
         <canvas id="poster-plot" aria-hidden="true"></canvas>
-        <div class="poster-marker" aria-hidden="true"><img src="${base}assets/living-poster-sun.webp" width="192" height="192" alt=""></div>
+        <div class="poster-marker" aria-hidden="true"><span></span></div>
       </div>
       <div class="poster-date">
         <p id="hero-date">Oakland sunset</p>
         <p class="clock"><time id="hero-time">—</time> <span id="hero-period"></span></p>
       </div>
       <div class="poster-ruler">
-        <label for="poster-scrubber" class="sr-only">Choose a day of the year</label>
+        <label for="poster-scrubber" class="sr-only">Choose a date on the poster</label>
         <input id="poster-scrubber" aria-describedby="poster-instructions" type="range" min="0" value="0" step="1">
         <div class="poster-today-rail"><button id="poster-today" aria-label="Go to today in Oakland">Today</button></div>
       </div>
     </div>
     <div class="poster-tools">
-      <p id="poster-instructions">Drag the graph or slide through the year.</p>
+      <fieldset class="poster-view">
+        <legend class="sr-only">Poster date range</legend>
+        <label><input type="radio" name="poster-view" value="year" checked><span>Year view</span></label>
+        <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
+      </fieldset>
+      <p id="poster-instructions">Drag the graph or slider.</p>
       ${yearControl}
     </div>
   </section>`;
@@ -134,8 +140,8 @@ ${header(base)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-labels" defer></script>` : ""}
-<script src="${base}assets/app.js?v=poster-labels" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-range" defer></script>` : ""}
+<script src="${base}assets/app.js?v=poster-range" defer></script>
 </body></html>
 `;
 }

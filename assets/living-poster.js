@@ -1,10 +1,13 @@
-window.createSunsetPoster = function createSunsetPoster(root, { selectDate, selectYear, clockSeconds, firstYear, lastYear }) {
+window.createSunsetPoster = function createSunsetPoster(root, { selectDate, selectYear, getUpcomingYear, clockSeconds, firstYear, lastYear }) {
   const canvas = root.querySelector("#poster-plot");
   const slider = root.querySelector("#poster-scrubber");
   const marker = root.querySelector(".poster-marker");
   const todayButton = root.querySelector("#poster-today");
   const ruler = root.querySelector(".poster-ruler");
+  const yearNav = root.querySelector(".poster-year-nav");
   const yearLabel = root.querySelector("#poster-year");
+  const yearView = root.querySelector('input[value="year"]');
+  const todayView = root.querySelector('input[value="today"]');
   const previousYear = root.querySelector("#poster-previous-year");
   const nextYear = root.querySelector("#poster-next-year");
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -17,6 +20,8 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
   let settle;
   let frame;
   let markerDistance;
+  let rolling = false;
+  let upcoming = [];
 
   function placeSun(distance) {
     const { points } = plot;
@@ -60,8 +65,8 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
     if (!state) return;
     const { width, height } = canvas.getBoundingClientRect();
     if (width < 110 || height < 70) return;
-    const { entries, selected, mode, today } = state;
-    const key = [selected.year, mode, today, width, height, window.devicePixelRatio].join(":");
+    const { entries, selectedIndex, mode, today } = state;
+    const key = [entries[0].iso, entries.at(-1).iso, mode, today, width, height, window.devicePixelRatio].join(":");
     if (key !== drawn) {
       drawn = key;
       const mobile = width < 430;
@@ -113,12 +118,14 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
         context.fillText((hour - 12) + " PM", left - 4, lineY);
       }
       stroke([[left, top], [left, bottom], [right, bottom]], "#f9cd8a9c", 1);
-      entries.forEach((entry) => {
-        if (entry.date.getUTCDate() !== 1) return;
-        if (mobile && entry.month % 2 && entry.month !== 11) return;
-        if (width < 285 && entry.month === 10) return;
-        context.textAlign = entry.index === 0 ? "left" : "center";
-        context.fillText(months[entry.month], x(entry.index), bottom + (mobile ? 11 : 15));
+      let lastLabel = -Infinity;
+      entries.forEach((entry, index) => {
+        if (index !== 0 && entry.date.getUTCDate() !== 1) return;
+        const position = x(index);
+        if (position - lastLabel < (mobile ? 26 : 43)) return;
+        lastLabel = position;
+        context.textAlign = index === 0 ? "left" : position > right - 16 ? "right" : "center";
+        context.fillText(months[entry.month], position, bottom + (mobile ? 11 : 15));
       });
       if (todayIndex !== -1) {
         const todayX = x(todayIndex);
@@ -142,7 +149,7 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
       stroke(section, "#ffcd80", mobile ? 2 : 3);
       plot = { left, step, points, dayPoints };
       stopFlight();
-      placeSun(points[dayPoints[selected.index]].distance);
+      placeSun(points[dayPoints[selectedIndex]].distance);
       return true;
     }
     return false;
@@ -155,7 +162,7 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
   }
 
   function chooseDay(index, drag = false) {
-    if (index !== state.selected.index) {
+    if (index !== state.selectedIndex) {
       scrubbing = drag;
       selectDate(state.entries[index].iso);
       scrubbing = false;
@@ -193,28 +200,39 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
   todayButton.addEventListener("click", () => selectDate(state.today));
   previousYear.addEventListener("click", () => selectYear(state.selected.year - 1));
   nextYear.addEventListener("click", () => selectYear(state.selected.year + 1));
+  for (const input of [yearView, todayView]) {
+    input.addEventListener("change", () => {
+      rolling = todayView.checked;
+      selectDate(rolling ? state.today : state.selected.iso);
+    });
+  }
   new ResizeObserver(paint).observe(canvas);
 
   return {
-    update(entries, selected, mode, today, currentLabel) {
-      const previous = state?.selected;
-      state = { entries, selected, mode, today };
-      if (previous?.year !== selected.year) {
+    update(calendar, selected, mode, today, currentLabel) {
+      const previous = state;
+      if (previous?.today !== today) upcoming = getUpcomingYear(today);
+      const upcomingIndex = rolling ? upcoming.findIndex((entry) => entry.iso === selected.iso) : -1;
+      rolling = upcomingIndex !== -1;
+      const entries = rolling ? upcoming : calendar;
+      const selectedIndex = rolling ? upcomingIndex : selected.index;
+      state = { entries, selected, selectedIndex, mode, today };
+
+      yearNav.hidden = rolling;
+      yearView.checked = !rolling;
+      todayView.checked = rolling;
+      todayView.disabled = !upcoming.length;
+
+      if (previous?.selected.year !== selected.year) {
         yearLabel.textContent = selected.year;
-        for (const [button, year, direction] of [
-          [previousYear, selected.year - 1, "Previous"],
-          [nextYear, selected.year + 1, "Next"]
-        ]) {
-          button.disabled = year < firstYear || year > lastYear;
-          button.textContent = button.disabled ? "" : year;
-          button.setAttribute("aria-label", button.disabled ? direction + " year" : direction + " year, " + year);
-        }
+        previousYear.disabled = selected.year <= firstYear;
+        nextYear.disabled = selected.year >= lastYear;
       }
       slider.max = entries.length - 1;
-      slider.value = selected.index;
+      slider.value = selectedIndex;
       slider.setAttribute("aria-valuetext", currentLabel);
       todayButton.disabled = !today;
-      if (!paint() && plot && previous?.index !== selected.index) moveSun(selected.index);
+      if (!paint() && plot && previous?.selectedIndex !== selectedIndex) moveSun(selectedIndex);
     }
   };
 };

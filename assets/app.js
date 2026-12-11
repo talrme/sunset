@@ -56,7 +56,7 @@
   const zoneSuffix = (entry) => poster ? "" : mode === "local" && entry.offset === -7 ? " PDT" : " PST";
   const posterRoot = byId("living-poster");
   const poster = posterRoot && window.createSunsetPoster(posterRoot, {
-    selectDate: setDate, selectYear: setYear, clockSeconds, firstYear, lastYear
+    selectDate: setDate, selectYear: setYear, getUpcomingYear, clockSeconds, firstYear, lastYear
   });
   const posterDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
   const pad = (value) => String(value).padStart(2, "0");
@@ -97,9 +97,24 @@
     setDate(iso(date));
   }
 
+  function dateInYear(date, year) {
+    const month = date.getUTCMonth();
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return iso(Date.UTC(year, month, Math.min(date.getUTCDate(), lastDay)));
+  }
+
   function setYear(year) {
-    const lastDay = new Date(Date.UTC(year, current.month + 1, 0)).getUTCDate();
-    setDate(iso(Date.UTC(year, current.month, Math.min(current.date.getUTCDate(), lastDay))));
+    setDate(dateInYear(current.date, year));
+  }
+
+  function getUpcomingYear(start) {
+    if (!validDate(start)) return [];
+    const date = utcDate(start);
+    const year = date.getUTCFullYear();
+    const end = dateInYear(date, year + 1);
+    if (end > lastDate) return [];
+    return getYear(year).filter((entry) => entry.iso >= start)
+      .concat(getYear(year + 1).filter((entry) => entry.iso <= end));
   }
 
   function extrema(entries, compare) {

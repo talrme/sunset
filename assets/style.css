@@ -238,14 +238,41 @@ td button:hover { text-decoration: underline; }
   box-shadow: 0 8px 26px #54341f25;
 }
 .poster-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.poster-stars, .poster-small-sun, .poster-marker, .poster-date { pointer-events: none; }
+.poster-stars, .poster-horizon-glow, .poster-marker, .poster-date { pointer-events: none; }
 .poster-stars span { position: absolute; color: #eeb777; font-size: clamp(9px, 2.7cqi, 21px); opacity: .8; }
 .poster-stars span:nth-child(1) { top: 32%; left: 26%; }
 .poster-stars span:nth-child(2) { top: 37%; right: 23%; }
 .poster-stars span:nth-child(3) { top: 49%; left: 17%; }
 .poster-stars span:nth-child(4) { top: 58%; right: 17%; }
 .poster-stars span:nth-child(5) { top: 62%; left: 37%; }
-.poster-small-sun { position: absolute; left: 15%; top: 33%; width: 11%; height: auto; opacity: .86; }
+.poster-horizon-glow {
+  position: absolute; left: 25%; top: 72%; width: 52%; height: 10%;
+  background: radial-gradient(ellipse at center bottom, #ffca65ce, #ffae4644 52%, transparent 72%);
+  mix-blend-mode: screen; transform-origin: center bottom; opacity: .6;
+  animation: horizon-bob 5.6s ease-in-out infinite;
+}
+@keyframes horizon-bob {
+  0%, 100% { transform: translateY(3%) scale(.94); opacity: .45; }
+  40% { transform: translateY(-19%) scale(1.07); opacity: .83; }
+  55% { transform: translateY(-13%) scale(1.02); opacity: .72; }
+}
+.poster-stars span { animation: poster-twinkle 4.6s ease-in-out infinite; }
+.poster-stars span:nth-child(2n) { animation-delay: -2.4s; }
+.poster-stars span:nth-child(3n) { animation-delay: -3.6s; }
+@keyframes poster-twinkle {
+  0%, 100% { opacity: .45; transform: scale(.9); }
+  50% { opacity: .92; transform: scale(1.18); }
+}
+.poster-stars::before {
+  content: ""; position: absolute; top: 22.2%; left: 67%; width: 9%; height: 1px;
+  background: linear-gradient(90deg, transparent, #ffe6b2); opacity: 0;
+  animation: poster-shooting-star 13s ease-in infinite;
+}
+@keyframes poster-shooting-star {
+  0%, 78% { opacity: 0; transform: translate(-110%, -4cqi) rotate(24deg); }
+  81% { opacity: .9; }
+  86%, 100% { opacity: 0; transform: translate(70%, 4cqi) rotate(24deg); }
+}
 .poster-graph, .poster-ruler { position: absolute; left: 6.3%; right: 7.6%; }
 .poster-graph { top: 24%; bottom: 31.5%; }
 #poster-plot { display: block; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
@@ -260,6 +287,8 @@ td button:hover { text-decoration: underline; }
   display: block; width: 100%; height: auto; transform-origin: 50% 88%;
   transition: transform 540ms cubic-bezier(.25, .65, .38, 1.22);
 }
+.is-flying .poster-marker { z-index: 3; }
+.is-flying .poster-marker img { transform: rotate(10deg); transition-duration: 150ms; }
 .is-scrubbing .poster-marker img { transform: translateY(-14%) rotate(-12deg); transition-duration: 140ms; }
 .poster-date {
   position: absolute; top: 49%; left: 30%; right: 27%; z-index: 2;

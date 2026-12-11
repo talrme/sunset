@@ -8,14 +8,49 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
   let state;
   let plot;
   let drawn;
-  let pointerId;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let pointer;
+  let scrubbing = false;
   let settle;
+  let frame;
+  let markerDistance;
 
-  function positionSun() {
-    if (!plot) return;
-    const { selected } = state;
-    marker.style.left = plot.x(selected.index) + "px";
-    marker.style.top = plot.y(clockSeconds(selected)) + "px";
+  function placeSun(distance) {
+    const { points } = plot;
+    const endIndex = points.findIndex((point) => point.distance >= distance);
+    const end = points[endIndex === -1 ? points.length - 1 : endIndex];
+    const start = points[Math.max(0, endIndex - 1)];
+    const span = end.distance - start.distance;
+    const fraction = span ? Math.min(1, (distance - start.distance) / span) : 0;
+    marker.style.left = start.x + (end.x - start.x) * fraction + "px";
+    marker.style.top = start.y + (end.y - start.y) * fraction + "px";
+    markerDistance = distance;
+  }
+
+  function stopFlight() {
+    cancelAnimationFrame(frame);
+    root.classList.remove("is-flying");
+  }
+
+  function moveSun(index) {
+    const target = plot.points[plot.dayPoints[index]].distance;
+    const from = markerDistance;
+    stopFlight();
+    if (scrubbing || reducedMotion.matches || Math.abs(target - from) < 3) {
+      placeSun(target);
+      return;
+    }
+    root.classList.add("is-flying");
+    const start = performance.now();
+    const duration = Math.min(920, 230 + Math.abs(target - from) * 1.45);
+    function fly(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = progress * progress * (3 - 2 * progress);
+      placeSun(from + (target - from) * eased);
+      if (progress < 1) frame = requestAnimationFrame(fly);
+      else stopFlight();
+    }
+    frame = requestAnimationFrame(fly);
   }
 
   function paint() {
@@ -39,7 +74,13 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
       const step = (right - left) / (entries.length - 1);
       const x = (index) => left + index * step;
       const y = (seconds) => bottom - (seconds / 3600 - 16.5) / 4.5 * (bottom - top);
-      plot = { x, y, left, step };
+      const points = [];
+      const dayPoints = [];
+      function addPoint(px, py) {
+        const last = points.at(-1);
+        points.push({ x: px, y: py, distance: last ? last.distance + Math.hypot(px - last.x, py - last.y) : 0 });
+        return [px, py];
+      }
       ruler.style.setProperty("--rail-left", left - 8 + "px");
       ruler.style.setProperty("--rail-right", width - right - 8 + "px");
       const todayIndex = entries.findIndex((day) => day.iso === today);
@@ -86,16 +127,21 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
         const offsetChange = index && mode === "local" ? entry.offset - entries[index - 1].offset : 0;
         if (offsetChange) {
           const before = seconds - offsetChange * 3600;
-          section.push([x(index), y(before)]);
+          section.push(addPoint(x(index), y(before)));
           stroke(section, "#ffcd80", mobile ? 2 : 3);
           stroke([[x(index), y(before)], [x(index), y(seconds)]], "#ffcd80", mobile ? 1.5 : 2, [3, 3]);
           section = [];
         }
-        section.push([x(index), y(seconds)]);
+        dayPoints.push(points.length);
+        section.push(addPoint(x(index), y(seconds)));
       });
       stroke(section, "#ffcd80", mobile ? 2 : 3);
+      plot = { left, step, points, dayPoints };
+      stopFlight();
+      placeSun(points[dayPoints[selected.index]].distance);
+      return true;
     }
-    positionSun();
+    return false;
   }
 
   function animateSelection() {
@@ -104,50 +150,54 @@ window.createSunsetPoster = function createSunsetPoster(root, selectDate, clockS
     settle = setTimeout(() => root.classList.remove("is-scrubbing"), 160);
   }
 
-  function pickPointer(event) {
+  function chooseDay(index, drag = false) {
+    if (index !== state.selected.index) {
+      scrubbing = drag;
+      selectDate(state.entries[index].iso);
+      scrubbing = false;
+    }
+    if (drag) animateSelection();
+  }
+
+  function pickPointer(event, drag) {
     if (!plot) return;
-    const { entries, selected } = state;
     const offset = event.clientX - canvas.getBoundingClientRect().left;
-    const index = Math.max(0, Math.min(entries.length - 1, Math.round((offset - plot.left) / plot.step)));
-    if (index !== selected.index) selectDate(entries[index].iso);
-    animateSelection();
+    const index = Math.max(0, Math.min(state.entries.length - 1, Math.round((offset - plot.left) / plot.step)));
+    chooseDay(index, drag);
   }
 
   canvas.addEventListener("pointerdown", (event) => {
-    if (pointerId !== undefined || event.button !== 0) return;
-    pointerId = event.pointerId;
+    if (pointer || event.button !== 0) return;
+    pointer = { id: event.pointerId, x: event.clientX, dragging: false };
     canvas.setPointerCapture(event.pointerId);
-    pickPointer(event);
   });
   canvas.addEventListener("pointermove", (event) => {
-    if (event.pointerId === pointerId) pickPointer(event);
+    if (event.pointerId !== pointer?.id) return;
+    if (Math.abs(event.clientX - pointer.x) > 5) pointer.dragging = true;
+    if (pointer.dragging) pickPointer(event, true);
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     canvas.addEventListener(type, (event) => {
-      if (event.pointerId === pointerId) {
-        pointerId = undefined;
-        root.classList.remove("is-scrubbing");
-      }
+      if (event.pointerId !== pointer?.id) return;
+      if (type === "pointerup") pickPointer(event, pointer.dragging);
+      pointer = undefined;
+      root.classList.remove("is-scrubbing");
     });
   }
-  slider.addEventListener("input", () => {
-    selectDate(state.entries[Number(slider.value)].iso);
-    animateSelection();
-  });
-  todayButton.addEventListener("click", () => {
-    selectDate(state.today);
-    animateSelection();
-  });
+
+  slider.addEventListener("input", () => chooseDay(Number(slider.value), true));
+  todayButton.addEventListener("click", () => selectDate(state.today));
   new ResizeObserver(paint).observe(canvas);
 
   return {
     update(entries, selected, mode, today, currentLabel) {
+      const previous = state?.selected;
       state = { entries, selected, mode, today };
       slider.max = entries.length - 1;
       slider.value = selected.index;
       slider.setAttribute("aria-valuetext", currentLabel);
       todayButton.disabled = !today;
-      paint();
+      if (!paint() && plot && previous?.index !== selected.index) moveSun(selected.index);
     }
   };
 };

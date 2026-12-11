@@ -79,7 +79,7 @@
 
   function syncUrl() {
     const url = new URL(location.href);
-    if (current.iso === today()) url.searchParams.delete("date");
+    if (poster || current.iso === today()) url.searchParams.delete("date");
     else url.searchParams.set("date", current.iso);
     if (mode === "standard") url.searchParams.set("clock", "pst");
     else url.searchParams.delete("clock");
@@ -347,8 +347,9 @@
   byId("year").replaceChildren(...years.map((year) => new Option(year, year)));
   byId("month").replaceChildren(...months.map((month, index) => new Option(month, index)));
   byId("clock-mode").value = mode;
-  const initial = params.get("date") || today();
+  const initial = poster ? today() : params.get("date") || today();
   setDate(validDate(initial) ? initial : today() > lastDate ? lastDate : firstDate, false);
+  if (poster && params.has("date")) syncUrl();
   byId("previous").addEventListener("click", () => moveDay(-1));
   byId("next").addEventListener("click", () => moveDay(1));
   byId("today").addEventListener("click", () => setDate(today()));

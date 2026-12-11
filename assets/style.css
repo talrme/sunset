@@ -246,15 +246,15 @@ td button:hover { text-decoration: underline; }
 .poster-stars span:nth-child(4) { top: 58%; right: 17%; }
 .poster-stars span:nth-child(5) { top: 62%; left: 37%; }
 .poster-horizon-glow {
-  position: absolute; left: 25%; top: 72%; width: 52%; height: 10%;
-  background: radial-gradient(ellipse at center bottom, #ffca65ce, #ffae4644 52%, transparent 72%);
-  mix-blend-mode: screen; transform-origin: center bottom; opacity: .6;
+  position: absolute; left: 34%; top: 72.7%; width: 36%; height: 13%;
+  background: radial-gradient(ellipse 48% 49% at center, #ffdc7366 0%, #ffba5330 44%, #ffad410d 72%, transparent 100%);
+  mask-image: linear-gradient(#000 56%, transparent 88%);
+  mix-blend-mode: screen; opacity: .46;
   animation: horizon-bob 5.6s ease-in-out infinite;
 }
 @keyframes horizon-bob {
-  0%, 100% { transform: translateY(3%) scale(.94); opacity: .45; }
-  40% { transform: translateY(-19%) scale(1.07); opacity: .83; }
-  55% { transform: translateY(-13%) scale(1.02); opacity: .72; }
+  0%, 100% { transform: translateY(3%) scale(.98); opacity: .34; }
+  45% { transform: translateY(-7%) scale(1.06); opacity: .68; }
 }
 .poster-stars span { animation: poster-twinkle 4.6s ease-in-out infinite; }
 .poster-stars span:nth-child(2n) { animation-delay: -2.4s; }
@@ -304,22 +304,21 @@ td button:hover { text-decoration: underline; }
 .poster-graph { top: 24%; bottom: 31.5%; }
 #poster-plot { display: block; width: 100%; height: 100%; cursor: ew-resize; touch-action: none; }
 .poster-marker {
-  position: absolute; width: clamp(19px, 5.1cqi, 32px); aspect-ratio: 1;
-  transform: translate(-50%, -117%); z-index: 1;
+  position: absolute; width: clamp(36px, 9.2cqi, 73px);
+  transform: translate(-50%, -92%); z-index: 1;
 }
 .poster-marker::after {
-  content: ""; position: absolute; left: 50%; top: 117%; transform: translate(-50%, -50%);
+  content: ""; position: absolute; left: 50%; top: 92%; transform: translate(-50%, -50%);
   width: 6px; height: 6px; border: 1px solid #192a39; border-radius: 50%; background: #ffdf9e;
 }
-.poster-marker span {
-  display: block; width: 100%; height: 100%; border-radius: 50%;
-  background: radial-gradient(circle at 38% 31%, #fff4c7 5%, #ffc45d 58%, #db812f 100%);
-  border: 1px solid #ffdc9d; box-shadow: 0 0 8px #ffb846a0, 0 0 17px #ffae4846;
+.poster-marker img {
+  display: block; width: 100%; height: auto;
   transition: transform 540ms cubic-bezier(.25, .65, .38, 1.22);
 }
 .is-flying .poster-marker { z-index: 3; }
-.is-flying .poster-marker span { transform: translateY(-15%); transition-duration: 150ms; }
-.is-scrubbing .poster-marker span { transform: translateY(-28%); transition-duration: 140ms; }
+.is-flying .poster-marker img { transform: translateY(-12%) rotate(8deg); transition-duration: 150ms; }
+.is-scrubbing .poster-marker img { transform: translateY(-24%) rotate(-8deg); transition-duration: 140ms; }
+.has-special-days .poster-marker { width: clamp(30px, 7.8cqi, 49px); }
 .poster-date {
   position: absolute; top: 49%; left: 30%; right: 27%; z-index: 2;
   border: 1px solid #f8c785a3; border-radius: clamp(6px, 1.8cqi, 14px);

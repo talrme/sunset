@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=special-days">
+<link rel="stylesheet" href="${base}assets/style.css?v=sun-rays">
 </head>`;
 }
 
@@ -69,7 +69,7 @@ function livingPoster(base) {
       <div class="poster-graph">
         <canvas id="poster-plot" aria-hidden="true"></canvas>
         <div class="poster-annotations" role="group" aria-label="Special days on the poster"></div>
-        <div class="poster-marker" aria-hidden="true"><span></span></div>
+        <div class="poster-marker" aria-hidden="true"><img src="${base}assets/living-poster-sun.webp" width="192" height="192" alt=""></div>
       </div>
       <div class="poster-date">
         <p id="hero-date">Oakland sunset</p>

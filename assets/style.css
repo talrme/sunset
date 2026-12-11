@@ -444,9 +444,7 @@ td button:hover { text-decoration: underline; }
   gap: 8px; padding: 7px 11px; border-radius: 15px 15px 0 0; border-bottom: 1px solid #d8bea0;
   background: #fff1d9; min-height: 57px; box-shadow: 0 2px 4px #6341230d;
 }
-.poster-table-readout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; }
-.poster-table-readout span { color: var(--muted); font-size: .83rem; }
-.poster-table-readout strong { white-space: nowrap; font-size: 1rem; }
+#poster-table-year { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 #poster-table-today {
   min-height: 39px; border-color: #d2ac76; background: #ffdfaa; border-radius: 12px;
   white-space: nowrap; font-size: .86rem; padding: 6px 10px;

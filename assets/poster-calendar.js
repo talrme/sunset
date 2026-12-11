@@ -3,16 +3,12 @@ window.createPosterCalendar = function createPosterCalendar(root, {
 }) {
   const tbody = root.querySelector("#poster-date-rows");
   const bar = root.querySelector(".poster-table-bar");
-  const barDate = root.querySelector("#poster-table-date");
-  const barTime = root.querySelector("#poster-table-time");
+  const barYear = root.querySelector("#poster-table-year");
   const todayButton = root.querySelector("#poster-table-today");
   const more = root.querySelector("#poster-load-dates");
   const moreContainer = more.parentElement;
   const earliestButton = root.querySelector("#poster-earliest");
   const latestButton = root.querySelector("#poster-latest");
-  const readoutDate = new Intl.DateTimeFormat("en-US", {
-    timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric"
-  });
   const rowDate = new Intl.DateTimeFormat("en-US", {
     timeZone: "UTC", weekday: "short", month: "short", day: "numeric"
   });
@@ -30,14 +26,13 @@ window.createPosterCalendar = function createPosterCalendar(root, {
   let today;
   let selectedDate;
   let displayedRange;
-  let readoutDay;
+  let readoutYear;
   let framePending = false;
 
-  function showReadout(entry) {
-    if (readoutDay === entry.iso) return;
-    readoutDay = entry.iso;
-    barDate.textContent = readoutDate.format(entry.date);
-    barTime.textContent = formatTime(entry);
+  function showYear(year) {
+    if (readoutYear === year) return;
+    readoutYear = year;
+    barYear.textContent = year;
   }
 
   function updateReadout() {
@@ -51,7 +46,7 @@ window.createPosterCalendar = function createPosterCalendar(root, {
       if (rows[middle].row.getBoundingClientRect().bottom <= edge + 1) first = middle + 1;
       else last = middle;
     }
-    showReadout(rows[first].entry);
+    showYear(rows[first].entry.year);
   }
 
   function scheduleReadout() {
@@ -179,7 +174,7 @@ window.createPosterCalendar = function createPosterCalendar(root, {
       if (!rows.length) {
         const start = today || selectedDate;
         startAt(start);
-        showReadout(getEntry(start));
+        showYear(getEntry(start).year);
       }
       for (const date of new Set([priorSelection, selectedDate, priorToday, today])) markRow(date);
     }

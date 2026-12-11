@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=poster-table">
+<link rel="stylesheet" href="${base}assets/style.css?v=sticky-year">
 </head>`;
 }
 
@@ -107,8 +107,8 @@ function posterDates() {
     </div>
     <div class="poster-table">
       <div class="poster-table-bar">
-        <div class="poster-table-readout"><span id="poster-table-date"></span><strong id="poster-table-time"></strong></div>
-        <button id="poster-table-today" type="button" aria-label="Jump to today in the table"><span aria-hidden="true">↶</span> Today</button>
+        <strong id="poster-table-year"></strong>
+        <button id="poster-table-today" type="button"><span aria-hidden="true">↶</span> Jump back to today</button>
       </div>
       <table class="poster-date-list">
         <caption class="sr-only">Daily sunset times in Oakland local time</caption>
@@ -172,7 +172,7 @@ ${header(base, false, design.poster)}
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
 ${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-table" defer></script>
-<script src="${base}assets/poster-calendar.js?v=poster-table" defer></script>` : ""}
+<script src="${base}assets/poster-calendar.js?v=sticky-year" defer></script>` : ""}
 <script src="${base}assets/app.js?v=poster-table" defer></script>
 </body></html>
 `;

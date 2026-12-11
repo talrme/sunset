@@ -1,0 +1,115 @@
+const fs = require("node:fs");
+const path = require("node:path");
+global.window = {};
+require("../assets/designs.js");
+const designs = window.SUNSET_DESIGNS;
+const root = path.join(__dirname, "..");
+
+function head(title, base) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Find sunset times in Oakland, California for every day from 2026 through 2076.">
+<title>${title}</title>
+<link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${base}assets/icon-192.png">
+<link rel="stylesheet" href="${base}assets/style.css">
+</head>`;
+}
+
+function header(base, gallery = false) {
+  return `<header class="top frame">
+  <a class="brand" href="${base}"><img src="${base}assets/sunset.svg" alt="" width="36" height="36"> Sunset<span>.</span></a>
+  <nav aria-label="Main navigation">${gallery ? `<a href="${base}">Oakland forecast</a>` : '<a href="#forecast">Forecast</a><a href="#calendar">Calendar</a>'}
+    <a class="design-link" href="${base}designs.html"${gallery ? ' aria-current="page"' : ""}>Designs <span>10</span></a>
+  </nav>
+</header>`;
+}
+
+function artwork() {
+  return `<div class="scene" aria-hidden="true">
+    <div class="scene-grid"></div><span class="spark spark-one">✦</span><span class="spark spark-two">✧</span><span class="spark spark-three">✦</span>
+    <div class="orb"><div class="face"><i></i><i></i><b></b></div></div>
+    <div class="land land-back"></div><div class="land land-front"></div>
+    <div class="water"><i></i><i></i><i></i><i></i></div>
+  </div>`;
+}
+
+function page(design, base) {
+  return `${head(`Sunset · ${design.name}`, base)}
+<body data-theme="${design.id}">
+<a class="skip" href="#main">Skip to content</a>
+${header(base)}
+<main id="main" class="frame">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="location-dot"></span> Oakland, California</p>
+      <h1 id="hero-title">${design.title}</h1>
+      <p class="tagline">${design.line}</p>
+      <div class="hero-clock"><p id="hero-date">Oakland sunset</p><p class="clock"><time id="hero-time">—</time> <span id="hero-period"></span></p></div>
+    </div>
+    <div class="hero-art">${artwork()}
+      <div class="art-caption"><span>37.80° N &nbsp; 122.27° W</span><span>THE DAILY DISAPPEARING ACT</span></div>
+    </div>
+  </section>
+  <div class="quick" aria-label="Move between dates">
+    <div class="quick-buttons"><button id="previous" aria-label="Previous day">−1 day</button><button id="today">Today</button><button id="next" aria-label="Next day">+1 day</button></div>
+    <label class="date-field" for="date-picker">Jump to a date <input id="date-picker" type="date" min="2026-01-01" max="2076-12-31" required></label>
+  </div>
+  <section class="forecast" id="forecast" aria-labelledby="forecast-title">
+    <div class="section-head">
+      <div><p class="eyebrow">The long game</p><h2 id="forecast-title">Your year in sunsets.</h2></div>
+      <div class="field-row"><label>Year <select id="year"></select></label><label>Clock <select id="clock-mode"><option value="local">Oakland local</option><option value="standard">Fixed PST (UTC−8)</option></select></label></div>
+    </div>
+    <div class="milestones">
+      <div class="milestone earliest"><span aria-hidden="true">◒</span><div><p>Earliest sunset <span>· Early bedtime club</span></p><button id="earliest" class="milestone-button"></button></div></div>
+      <div class="milestone latest"><span aria-hidden="true">☀</span><div><p>Latest sunset <span>· One more lap</span></p><button id="latest" class="milestone-button"></button></div></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-top"><div id="chart-selected"><strong id="chart-time"></strong><span id="chart-date"></span></div>
+        <label class="chart-control">Graph <select id="chart-style"><option value="curve">Sunset curve</option><option value="ribbons">Daily ribbons</option><option value="seasons">Season blocks</option></select></label>
+      </div>
+      <canvas id="plot" role="img" aria-label="Graph of daily sunset times"></canvas>
+      <label class="scrubber-label" for="scrubber">Scrub through the year</label>
+      <input id="scrubber" type="range" min="0" value="0" step="1">
+      <div class="chart-footer"><span id="clock-note"></span><button id="save-chart">Save graph as PNG</button></div>
+    </div>
+  </section>
+  <section id="calendar" class="calendar" aria-labelledby="calendar-title">
+    <div class="section-head"><div><p class="eyebrow">Every single evening</p><h2 id="calendar-title">Sunset calendar.</h2></div><button id="save-data">Download all data (CSV)</button></div>
+    <div class="table-card">
+      <div class="table-controls"><button id="previous-month" aria-label="Previous month">Prev</button><label class="month-select"><span class="sr-only">Month</span><select id="month"></select></label><button id="next-month" aria-label="Next month">Next</button></div>
+      <table><caption id="table-caption" class="sr-only"></caption><thead><tr><th scope="col">Date</th><th scope="col">Sunset</th><th scope="col">Day to day</th></tr></thead><tbody id="days"></tbody></table>
+    </div>
+  </section>
+  <footer class="foot"><a href="${base}designs.html">Browse all ten designs</a><details><summary>Where do these times come from?</summary><p>Sunset estimates use NOAA solar equations at 37.8044° N, 122.2712° W with a standard sea-level horizon. Terrain and weather can shift the visible time. Oakland local time uses your browser’s America/Los_Angeles time-zone rules, which could change before 2076. Sunset times display to the nearest minute. Annual earliest and latest dates use the underlying seconds.</p><p><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA calculation details</a></p></details></footer>
+</main>
+<noscript>Enable JavaScript to explore the sunset calendar.</noscript>
+<script src="${base}assets/sunsets.js" defer></script>
+<script src="${base}assets/app.js" defer></script>
+</body></html>
+`;
+}
+
+fs.writeFileSync(path.join(root, "index.html"), page(designs[0], "./"));
+for (const design of designs) {
+  const folder = path.join(root, "designs", design.id);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, "index.html"), page(design, "../../"));
+}
+const gallery = `${head("Sunset · Design gallery", "./")}
+<body class="gallery-page" data-theme="golden-hour">
+${header("./", true)}
+<main class="frame">
+  <div class="gallery-head"><p class="eyebrow">The Sunset design gallery</p><h1>Pick your sky.</h1><p>Ten working editions of Oakland’s sunset forecast. Take any of them for a spin.</p></div>
+  <div class="design-grid">
+  ${designs.map(design => `<a class="design-card" data-theme="${design.id}" href="designs/${design.id}/">
+    ${artwork()}<div><h2>${design.name}</h2><p>${design.art}</p></div>
+  </a>`).join("\n")}
+  </div>
+</main>
+</body></html>
+`;
+fs.writeFileSync(path.join(root, "designs.html"), gallery);

@@ -159,6 +159,12 @@ tbody tr:last-child td { border: 0; }
 tr[aria-current=true] { background: var(--accent-soft); }
 td button { background: transparent; border: 0; min-height: 29px; padding: 3px 0; text-align: left; }
 td button:hover { text-decoration: underline; }
+.sunset-poster { margin-top: clamp(28px,5vw,48px); border: 1px solid var(--line); border-radius: 15px; background: var(--panel); }
+.sunset-poster summary { cursor: pointer; font-weight: 750; padding: 14px 16px; }
+.sunset-poster summary:focus-visible { outline-offset: 0; border-radius: inherit; }
+.sunset-poster figure { width: min(calc(100% - 32px),680px); margin: 0 auto 16px; }
+.sunset-poster img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.sunset-poster figcaption { color: var(--muted); font-size: .875rem; line-height: 1.45; margin-top: 10px; }
 .foot { padding: 27px 0 42px; display: grid; gap: 14px; color: var(--muted); font-size: .875rem; }
 .foot p { max-width: 65ch; margin-top: 10px; line-height: 1.6; }
 .foot summary { cursor: pointer; width: fit-content; }

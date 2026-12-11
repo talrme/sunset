@@ -2,7 +2,7 @@
 
 [Open Sunset](https://talrme.github.io/sunset/) or [browse all eleven designs](https://talrme.github.io/sunset/designs.html).
 
-Sunset is a mobile-first forecast for Oakland, California. Jump to a day, scrub through a year, find its earliest and latest sunsets, or browse its dates in the monthly calendar. Switch between Oakland local time and fixed Pacific Standard Time to see the effect of daylight saving time. Every design supports all three graph styles, PNG export, and a full CSV download. The [Living Poster](https://talrme.github.io/sunset/designs/living-poster/) adds a draggable illustrated chart and a second date slider.
+Sunset is a mobile-first forecast for Oakland, California. Living Poster is the default. It shows a draggable chart, the earliest and latest sunsets, and a scrolling table. Settings → Display offers Golden Hour, Soft Serve, and Midnight Club as compact displays. Tap their sun to cycle the chart through a curve, ribbons, monthly ranges, and dots. These four displays use Oakland local time.
 
 ## Run locally
 

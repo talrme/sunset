@@ -26,9 +26,13 @@
   const cache = new Map();
   const plot = byId("plot");
   const posterRoot = byId("living-poster");
+  const compact = byId("compact-sunset");
+  const simplified = posterRoot || compact;
+  const compactViews = [["curve", "Sunset curve"], ["ribbons", "Daily ribbons"], ["seasons", "Season blocks"], ["dots", "Daily dots"]];
+  let compactView = 0;
   const colors = getComputedStyle(document.body);
   let current;
-  let mode = !posterRoot && params.get("clock") === "pst" ? "standard" : "local";
+  let mode = !simplified && params.get("clock") === "pst" ? "standard" : "local";
   let tableKey = "";
   let tableRows = new Map();
 
@@ -58,7 +62,7 @@
   const poster = posterRoot && window.createSunsetPoster(posterRoot, {
     selectDate: setDate, selectYear: setYear, getUpcomingYear, clockSeconds, firstYear, lastYear
   });
-  const posterCalendar = posterRoot && window.createPosterCalendar(byId("calendar"), {
+  const posterCalendar = simplified && window.createPosterCalendar(byId("calendar"), {
     selectDate: setDate, getEntry, getMilestones, firstDate, lastDate,
     formatTime: (entry) => timeText(clockMinutes(entry))
   });
@@ -89,7 +93,7 @@
 
   function syncUrl() {
     const url = new URL(location.href);
-    if (poster || current.iso === today()) url.searchParams.delete("date");
+    if (simplified || current.iso === today()) url.searchParams.delete("date");
     else url.searchParams.set("date", current.iso);
     if (mode === "standard") url.searchParams.set("clock", "pst");
     else url.searchParams.delete("clock");
@@ -150,14 +154,24 @@
     const [digits, period] = time.split(" ");
     const oaklandToday = today();
     const dateLabel = day.iso === oaklandToday ? "Today’s sunset" : shortDate.format(day.date) + " sunset";
-    byId("hero-date").textContent = poster ? posterDate.format(day.date) : dateLabel;
+    byId("hero-date").textContent = simplified ? posterDate.format(day.date) : dateLabel;
     byId("hero-time").textContent = digits;
     byId("hero-time").dateTime = new Date(day.timestamp).toISOString();
-    byId("hero-period").textContent = poster ? period : period + zoneSuffix(day);
+    byId("hero-period").textContent = simplified ? period : period + zoneSuffix(day);
     const currentLabel = fullDate.format(day.date) + ", " + time;
-    if (poster) {
+    if (simplified) {
       const visibleToday = validDate(oaklandToday) ? oaklandToday : "";
-      const shownEntries = poster.update(entries, day, mode, visibleToday, currentLabel);
+      const shownEntries = poster ? poster.update(entries, day, mode, visibleToday, currentLabel) : entries;
+      if (compact) {
+        byId("compact-year").textContent = day.year;
+        byId("compact-prev-year").disabled = day.year === firstYear;
+        byId("compact-next-year").disabled = day.year === lastYear;
+        byId("compact-today").hidden = !visibleToday.startsWith(day.year + "-");
+        byId("scrubber").max = entries.length - 1;
+        byId("scrubber").value = day.index;
+        byId("scrubber").setAttribute("aria-valuetext", currentLabel);
+        drawPlot();
+      }
       posterCalendar.update(shownEntries, day, visibleToday);
       return;
     }
@@ -216,7 +230,7 @@
   }
 
   function chartGeometry(width, height, exportImage) {
-    const left = exportImage ? 81 : 49;
+    const left = exportImage ? 81 : compact ? 36 : 49;
     const right = width - (exportImage ? 36 : 10);
     const top = exportImage ? 103 : 13;
     const bottom = height - (exportImage ? 83 : 29);
@@ -226,8 +240,8 @@
   function drawChart(context, width, height, exportImage = false) {
     const tint = (name) => colors.getPropertyValue("--" + name).trim();
     const entries = getYear(current.year);
-    const style = byId("chart-style").value;
-    const chartName = byId("chart-style").selectedOptions[0].text;
+    const [style, chartName] = compact ? compactViews[compactView]
+      : [byId("chart-style").value, byId("chart-style").selectedOptions[0].text];
     const { left, right, top, bottom } = chartGeometry(width, height, exportImage);
     const step = (right - left) / (entries.length - 1);
     const x = (index) => left + index * step;
@@ -272,6 +286,14 @@
         context.fillStyle = entry.month % 2 === 0 ? tint("accent") : tint("highlight");
         context.fillRect(x(index) - barWidth / 2, y(values[index]), barWidth, bottom - y(values[index]));
       });
+    } else if (style === "dots") {
+      context.fillStyle = tint("accent");
+      const stride = Math.max(2, Math.ceil(4 / step));
+      for (let index = 0; index < entries.length; index += stride) {
+        context.beginPath();
+        context.arc(x(index), y(values[index]), 2, 0, 2 * Math.PI);
+        context.fill();
+      }
     } else if (style === "seasons") {
       for (let month = 0; month < 12; month++) {
         const dates = entries.filter((entry) => entry.month === month);
@@ -385,7 +407,28 @@
     download(new Blob([rows.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" }), "oakland-sunsets-2026-2076.csv");
   }
 
-  if (poster) {
+  if (compact) {
+    const sun = byId("sun-cycle");
+    sun.addEventListener("click", () => {
+      compactView = (compactView + 1) % compactViews.length;
+      byId("compact-graph-view").textContent = compactViews[compactView][1];
+      drawPlot();
+    });
+    byId("compact-prev-year").addEventListener("click", () => setYear(current.year - 1));
+    byId("compact-next-year").addEventListener("click", () => setYear(current.year + 1));
+    byId("compact-today").addEventListener("click", () => setDate(today()));
+    byId("scrubber").addEventListener("input", (event) => setDate(getYear(current.year)[event.target.value].iso));
+    plot.addEventListener("click", selectPlotDay);
+    plot.addEventListener("pointerdown", (event) => {
+      if (event.button === 0) plot.setPointerCapture(event.pointerId);
+    });
+    plot.addEventListener("pointermove", (event) => {
+      if (event.pointerType === "mouse" || event.buttons === 1) selectPlotDay(event);
+    });
+    new ResizeObserver(drawPlot).observe(plot);
+  }
+
+  if (simplified) {
     const initial = today();
     setDate(validDate(initial) ? initial : initial > lastDate ? lastDate : firstDate, false);
     if (params.has("date") || params.has("clock")) syncUrl();

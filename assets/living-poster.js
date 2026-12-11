@@ -181,6 +181,7 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
       ruler.style.setProperty("--rail-left", left - 8 + "px");
       ruler.style.setProperty("--rail-right", width - right - 8 + "px");
       const todayIndex = entries.findIndex((day) => day.iso === today);
+      todayButton.hidden = todayIndex === -1;
       todayButton.toggleAttribute("data-in-year", todayIndex !== -1);
       ruler.style.setProperty("--today-at", todayIndex === -1 ? "50%" : (todayIndex / (entries.length - 1) * 100) + "%");
 

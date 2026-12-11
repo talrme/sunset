@@ -140,6 +140,7 @@ window.createPosterCalendar = function createPosterCalendar(root, {
     const { earliest, latest } = getMilestones(entries);
     notes = new Map([[earliest.iso, "Earliest sunset"], [latest.iso, "Latest sunset"]]);
     for (const [button, entry] of [[earliestButton, earliest], [latestButton, latest]]) {
+      if (!button) continue;
       button.dataset.date = entry.iso;
       button.querySelector("strong").textContent = formatTime(entry);
       button.querySelector("small").textContent = milestoneDate.format(entry.date);
@@ -148,8 +149,8 @@ window.createPosterCalendar = function createPosterCalendar(root, {
   }
 
   todayButton.addEventListener("click", () => jumpTo(today));
-  earliestButton.addEventListener("click", () => jumpTo(earliestButton.dataset.date));
-  latestButton.addEventListener("click", () => jumpTo(latestButton.dataset.date));
+  earliestButton?.addEventListener("click", () => jumpTo(earliestButton.dataset.date));
+  latestButton?.addEventListener("click", () => jumpTo(latestButton.dataset.date));
   tbody.addEventListener("click", (event) => {
     const button = event.target.closest("button[data-date]");
     if (button) selectDate(button.dataset.date);

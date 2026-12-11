@@ -7,14 +7,15 @@
 <title>Sunset · Living Poster</title>
 <link rel="icon" href="../../assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/icon-192.png">
-<link rel="stylesheet" href="../../assets/style.css?v=sticky-year">
+<link rel="stylesheet" href="../../assets/style.css?v=display-settings">
 </head>
 <body data-theme="living-poster">
 <a class="skip" href="#main">Skip to content</a>
-<header class="top frame">
+<header class="top frame display-header">
   <a class="brand" href="../../"><img src="../../assets/sunset.svg" alt="" width="36" height="36"> Sunset<span>.</span></a>
-  <nav aria-label="Main navigation"><a href="#calendar">Dates</a>
-    <a class="design-link" href="../../designs.html">Designs <span>11</span></a>
+  <nav aria-label="Main navigation">
+    <a href="#calendar">Dates</a>
+    <button type="button" id="open-display-settings" aria-haspopup="dialog" aria-controls="display-settings"><span aria-hidden="true">⚙︎</span> Settings</button>
   </nav>
 </header>
 <main id="main" class="frame">
@@ -80,9 +81,24 @@
     </div>
   </section>
 </main>
+<dialog id="display-settings" class="display-settings" aria-labelledby="display-settings-title">
+    <div class="display-settings-head">
+      <h2 id="display-settings-title">Settings</h2>
+      <form method="dialog"><button type="submit" aria-label="Close settings" autofocus>×</button></form>
+    </div>
+    <fieldset><legend>Display</legend>
+      <div class="display-options">
+        <a href="../../" data-display="living-poster" aria-current="page"><span class="display-swatch" data-theme="living-poster" aria-hidden="true"></span><span>Living Poster</span></a>
+        <a href="../../designs/golden-hour/" data-display="golden-hour"><span class="display-swatch" data-theme="golden-hour" aria-hidden="true"></span><span>Golden Hour</span></a>
+        <a href="../../designs/soft-serve/" data-display="soft-serve"><span class="display-swatch" data-theme="soft-serve" aria-hidden="true"></span><span>Soft Serve</span></a>
+        <a href="../../designs/midnight-club/" data-display="midnight-club"><span class="display-swatch" data-theme="midnight-club" aria-hidden="true"></span><span>Midnight Club</span></a>
+      </div>
+    </fieldset>
+  </dialog>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="../../assets/sunsets.js" defer></script>
-<script src="../../assets/living-poster.js?v=hover-drag" defer></script>
-<script src="../../assets/poster-calendar.js?v=sticky-year" defer></script>
-<script src="../../assets/app.js?v=poster-table" defer></script>
+<script src="../../assets/display-settings.js" defer></script>
+<script src="../../assets/poster-calendar.js?v=display-settings" defer></script>
+<script src="../../assets/living-poster.js?v=display-settings" defer></script>
+<script src="../../assets/app.js?v=display-settings" defer></script>
 </body></html>

@@ -3,6 +3,8 @@ const path = require("node:path");
 global.window = {};
 require("../assets/designs.js");
 const designs = window.SUNSET_DESIGNS;
+const mainDesign = designs.find((design) => design.poster);
+const displays = [mainDesign, ...designs.filter((design) => design.compact)];
 const root = path.join(__dirname, "..");
 
 function head(title, base) {
@@ -15,7 +17,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=sticky-year">
+<link rel="stylesheet" href="${base}assets/style.css?v=display-settings">
 </head>`;
 }
 
@@ -26,6 +28,30 @@ function header(base, gallery = false, poster = false) {
     <a class="design-link" href="${base}designs.html"${gallery ? ' aria-current="page"' : ""}>Designs <span>${designs.length}</span></a>
   </nav>
 </header>`;
+}
+
+function displayHeader(base, compact) {
+  return `<header class="top frame display-header">
+  <a class="brand" href="${base}"><img src="${base}assets/sunset.svg" alt="" width="36" height="36">${compact ? '<span class="sr-only">Sunset</span>' : ' Sunset<span>.</span>'}</a>
+  <nav aria-label="Main navigation">
+    <a href="#calendar">Dates</a>
+    <button type="button" id="open-display-settings" aria-haspopup="dialog" aria-controls="display-settings"><span aria-hidden="true">⚙︎</span> Settings</button>
+  </nav>
+</header>`;
+}
+
+function displaySettings(design, base) {
+  return `<dialog id="display-settings" class="display-settings" aria-labelledby="display-settings-title">
+    <div class="display-settings-head">
+      <h2 id="display-settings-title">Settings</h2>
+      <form method="dialog"><button type="submit" aria-label="Close settings" autofocus>×</button></form>
+    </div>
+    <fieldset><legend>Display</legend>
+      <div class="display-options">
+        ${displays.map((option) => `<a href="${option.poster ? base : base + "designs/" + option.id + "/"}" data-display="${option.id}"${option.id === design.id ? ' aria-current="page"' : ""}><span class="display-swatch" data-theme="${option.id}" aria-hidden="true"></span><span>${option.name}</span></a>`).join("\n        ")}
+      </div>
+    </fieldset>
+  </dialog>`;
 }
 
 function artwork() {
@@ -93,9 +119,36 @@ function livingPoster(base) {
   </section>`;
 }
 
-function posterDates() {
+function compactSunset(base) {
+  return `<section id="compact-sunset" class="compact-sunset" aria-labelledby="hero-title">
+    <h1 id="hero-title" class="sr-only">Oakland sunset times</h1>
+    <div class="compact-clock">
+      <button type="button" id="sun-cycle" class="compact-sun" aria-label="Cycle graph view" title="Cycle graph view">
+        <img src="${base}assets/living-poster-sun.webp" width="192" height="192" alt="">
+      </button>
+      <p class="clock"><time id="hero-time">—</time> <span id="hero-period"></span></p>
+      <p id="hero-date">Oakland sunset</p>
+    </div>
+    <div class="compact-graph">
+      <canvas id="plot" role="img" aria-label="Graph of daily sunset times"></canvas>
+      <label for="scrubber" class="sr-only">Choose a date</label>
+      <input id="scrubber" type="range" min="0" max="364" value="0" step="1">
+      <div class="compact-graph-controls">
+        <div class="compact-years" role="group" aria-label="Change graph year">
+          <button type="button" id="compact-prev-year" aria-label="Previous year">‹</button>
+          <span id="compact-year"></span>
+          <button type="button" id="compact-next-year" aria-label="Next year">›</button>
+        </div>
+        <button type="button" id="compact-today">Today</button>
+      </div>
+      <span id="compact-graph-view" class="sr-only" aria-live="polite"></span>
+    </div>
+  </section>`;
+}
+
+function posterDates(milestones = true) {
   return `<section id="calendar" class="poster-dates" aria-label="Oakland sunset dates">
-    <div class="poster-milestones" aria-label="Earliest and latest sunsets in the chart">
+    ${milestones ? `<div class="poster-milestones" aria-label="Earliest and latest sunsets in the chart">
       <button class="poster-milestone" id="poster-earliest" type="button">
         <span aria-hidden="true" class="poster-milestone-icon">◐</span>
         <span><span class="poster-milestone-label">Earliest sunset</span><strong></strong><small></small></span>
@@ -105,7 +158,7 @@ function posterDates() {
         <span><span class="poster-milestone-label">Latest sunset</span><strong></strong><small></small></span>
       </button>
     </div>
-    <div class="poster-table">
+    ` : ""}<div class="poster-table">
       <div class="poster-table-bar">
         <strong id="poster-table-year"></strong>
         <button id="poster-table-today" type="button"><span aria-hidden="true">↶</span> Jump back to today</button>
@@ -161,24 +214,32 @@ function standardContent(base) {
   <footer class="foot"><a href="${base}designs.html">Browse all ${designs.length} designs</a><details><summary>Where do these times come from?</summary><p>Sunset estimates use NOAA solar equations at 37.8044° N, 122.2712° W with a standard sea-level horizon. Terrain and weather can shift the visible time. Oakland local time uses your browser’s America/Los_Angeles time-zone rules, which could change before 2076. Sunset times display to the nearest minute. Annual earliest and latest dates use the underlying seconds.</p><p><a href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">NOAA calculation details</a></p></details></footer>`;
 }
 
-function page(design, base) {
+function page(design, base, isDefault = false) {
+  const simplified = design.poster || design.compact;
+  const content = design.poster ? livingPoster(base) + "\n" + posterDates()
+    : design.compact ? compactSunset(base) + "\n" + posterDates(false)
+    : standardHero(design) + "\n" + standardContent(base);
+  const scripts = simplified ? [
+    "display-settings.js",
+    "poster-calendar.js?v=display-settings",
+    ...(design.poster ? ["living-poster.js?v=display-settings"] : [])
+  ].map((file) => `<script src="${base}assets/${file}" defer></script>`).join("\n") : "";
   return `${head(`Sunset · ${design.name}`, base)}
-<body data-theme="${design.id}">
+<body data-theme="${design.id}"${isDefault ? ' data-sunset-default' : ""}>
 <a class="skip" href="#main">Skip to content</a>
-${header(base, false, design.poster)}
+${simplified ? displayHeader(base, design.compact) : header(base)}
 <main id="main" class="frame">
-  ${design.poster ? livingPoster(base) + "\n" + posterDates() : standardHero(design) + "\n" + standardContent(base)}
+  ${content}
 </main>
-<noscript>Enable JavaScript to explore the sunset calendar.</noscript>
+${simplified ? displaySettings(design, base) + "\n" : ""}<noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=hover-drag" defer></script>
-<script src="${base}assets/poster-calendar.js?v=sticky-year" defer></script>` : ""}
-<script src="${base}assets/app.js?v=poster-table" defer></script>
+${scripts}
+<script src="${base}assets/app.js?v=display-settings" defer></script>
 </body></html>
 `;
 }
 
-fs.writeFileSync(path.join(root, "index.html"), page(designs[0], "./"));
+fs.writeFileSync(path.join(root, "index.html"), page(mainDesign, "./", true));
 for (const design of designs) {
   const folder = path.join(root, "designs", design.id);
   fs.mkdirSync(folder, { recursive: true });

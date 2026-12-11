@@ -1,8 +1,8 @@
 # Sunset
 
-[Open Sunset](https://talrme.github.io/sunset/) or [browse all ten designs](https://talrme.github.io/sunset/designs.html).
+[Open Sunset](https://talrme.github.io/sunset/) or [browse all eleven designs](https://talrme.github.io/sunset/designs.html).
 
-Sunset is a mobile-first forecast for Oakland, California. Jump to a day, scrub through a year, find its earliest and latest sunsets, or browse its dates in the monthly calendar. Switch between Oakland local time and fixed Pacific Standard Time to see the effect of daylight saving time. Every design supports all three graph styles, PNG export, and a full CSV download.
+Sunset is a mobile-first forecast for Oakland, California. Jump to a day, scrub through a year, find its earliest and latest sunsets, or browse its dates in the monthly calendar. Switch between Oakland local time and fixed Pacific Standard Time to see the effect of daylight saving time. Every design supports all three graph styles, PNG export, and a full CSV download. The [Living Poster](https://talrme.github.io/sunset/designs/living-poster/) adds a draggable illustrated chart and a second date slider.
 
 ## Run locally
 
@@ -19,4 +19,4 @@ The CSV includes the date, Oakland local time, zone abbreviation, fixed PST time
 ## Regenerate
 
 - `python3 tools/generate-data.py` regenerates the daily sun data.
-- `node tools/build-pages.cjs` rebuilds the default page, the design gallery, and all ten editions from the shared markup and design descriptions.
+- `node tools/build-pages.cjs` rebuilds the default page, the design gallery, and all eleven editions from the shared markup and design descriptions.

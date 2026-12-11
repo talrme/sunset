@@ -54,6 +54,9 @@
   const clockSeconds = (entry, view = mode) => entry.seconds + 3600 * (view === "local" ? entry.offset : -8);
   const clockMinutes = (entry, view = mode) => Math.round(clockSeconds(entry, view) / 60);
   const zoneLabel = (entry) => mode === "local" && entry.offset === -7 ? "PDT" : "PST";
+  const posterRoot = byId("living-poster");
+  const poster = posterRoot && window.createSunsetPoster(posterRoot, setDate, clockSeconds);
+  const posterDate = new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric", year: "numeric" });
   const pad = (value) => String(value).padStart(2, "0");
 
   function timeText(minutes) {
@@ -112,8 +115,9 @@
     const entries = getYear(day.year);
     const time = timeText(clockMinutes(day));
     const [digits, period] = time.split(" ");
-    const dateLabel = day.iso === today() ? "Today’s sunset" : shortDate.format(day.date) + " sunset";
-    byId("hero-date").textContent = dateLabel;
+    const oaklandToday = today();
+    const dateLabel = day.iso === oaklandToday ? "Today’s sunset" : shortDate.format(day.date) + " sunset";
+    byId("hero-date").textContent = poster ? posterDate.format(day.date) : dateLabel;
     byId("hero-time").textContent = digits;
     byId("hero-time").dateTime = new Date(day.timestamp).toISOString();
     byId("hero-period").textContent = period + " " + zoneLabel(day);
@@ -121,12 +125,14 @@
     byId("year").value = day.year;
     byId("previous").disabled = day.iso === firstDate;
     byId("next").disabled = day.iso === lastDate;
-    byId("today").disabled = !validDate(today());
+    byId("today").disabled = !validDate(oaklandToday);
     byId("chart-time").textContent = time + " " + zoneLabel(day);
     byId("chart-date").textContent = fullDate.format(day.date);
     byId("scrubber").max = entries.length - 1;
     byId("scrubber").value = day.index;
-    byId("scrubber").setAttribute("aria-valuetext", fullDate.format(day.date) + ", " + time);
+    const currentLabel = fullDate.format(day.date) + ", " + time;
+    byId("scrubber").setAttribute("aria-valuetext", currentLabel);
+    poster?.update(entries, day, mode, validDate(oaklandToday) ? oaklandToday : "", currentLabel);
     byId("clock-note").textContent = mode === "local" ? "Shaded dates are on daylight saving time (PDT)." : "All dates use Pacific Standard Time (UTC−8).";
     updateMilestone("earliest", extrema(entries, (a, b) => a < b));
     updateMilestone("latest", extrema(entries, (a, b) => a > b));

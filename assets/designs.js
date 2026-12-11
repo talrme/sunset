@@ -8,5 +8,6 @@ window.SUNSET_DESIGNS = [
   { id: "peach-fuzz", name: "Peach Fuzz", title: "Certified juicy skies.", line: "Oakland’s evening, freshly squeezed.", art: "Fruit-stand poster" },
   { id: "daylight-lab", name: "Daylight Lab", title: "Observe the orb.", line: "Well done, celestial meatball.", art: "Botanical blueprint" },
   { id: "roller-sunset", name: "Roller Sunset", title: "Skate till sunset.", line: "Last lap before the streetlights come on.", art: "Seventies rink flyer" },
-  { id: "cloud-nine", name: "Cloud Nine", title: "A sky worth pausing for.", line: "The sun will see itself out.", art: "Dreamy night-sky journal" }
+  { id: "cloud-nine", name: "Cloud Nine", title: "A sky worth pausing for.", line: "The sun will see itself out.", art: "Dreamy night-sky journal" },
+  { id: "living-poster", name: "Living Poster", art: "A vintage sunset poster you can play", poster: true }
 ];

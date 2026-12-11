@@ -370,7 +370,7 @@ td button:hover { text-decoration: underline; }
 }
 .poster-tools label { font-weight: 750; display: flex; align-items: center; gap: 8px; }
 .poster-tools select { min-height: 38px; }
-.living-poster:has(.poster-view input[value="today"]:checked) .poster-tools > label { display: none; }
+.living-poster:has(.poster-view input[value="today"]:checked) .poster-tools > label:has(#year) { display: none; }
 .poster-view {
   display: flex; gap: 2px; margin: 0; padding: 3px; border: 1px solid var(--line);
   background: var(--panel); border-radius: 999px;
@@ -384,6 +384,38 @@ td button:hover { text-decoration: underline; }
 @media (max-width: 520px) {
   .poster-tools > p { order: 2; flex-basis: 100%; }
 }
+.poster-special-toggle {
+  padding: 8px 10px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--ink); background: var(--panel); cursor: pointer; white-space: nowrap;
+}
+.poster-special-toggle:has(input:checked) { background: var(--accent-soft); border-color: var(--accent); }
+.poster-special-toggle input { margin: 0; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.has-special-days .poster-year-nav { left: 24%; }
+.has-special-days .poster-date {
+  top: 15.4%; left: 46%; right: 8%; padding: clamp(2px, 1cqi, 8px) 3px;
+}
+.has-special-days:has(.poster-year-nav[hidden]) .poster-date { left: 27%; right: 27%; }
+.has-special-days .poster-date #hero-date { font-size: clamp(.57rem, 2.7cqi, 1rem); }
+.has-special-days .poster-date .clock { font-size: clamp(1.05rem, 5.7cqi, 2.55rem); }
+.poster-annotations { position: absolute; inset: 0; pointer-events: none; }
+.poster-annotations:empty { display: none; }
+.poster-note {
+  position: absolute; pointer-events: auto; z-index: 2; transform: translateX(-50%); min-height: 0;
+  padding: 2px 1px; border: 1px solid transparent; border-radius: 5px;
+  color: var(--note-color); background: #162435c9; text-align: center; line-height: 1.05;
+  font-family: "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: clamp(.65rem, 3.7cqi, 1.02rem); font-weight: 700;
+}
+.poster-note:hover:not(:disabled), .poster-note[aria-current="true"] { border-color: currentColor; }
+.poster-note:focus-visible { outline-color: var(--note-color); outline-offset: 1px; }
+.poster-note-star {
+  position: absolute; display: grid; place-items: center; width: 17px; height: 17px;
+  transform: translate(-50%, -50%); color: var(--note-color); font-size: 15px;
+  line-height: 1; text-shadow: 0 0 5px currentColor, 0 0 11px currentColor;
+  animation: note-starlight 3.4s ease-in-out infinite alternate;
+}
+.poster-note-star:nth-of-type(2n) { animation-delay: -1.7s; }
+@keyframes note-starlight { 0% { opacity: .75; } 100% { opacity: 1; } }
 .poster-preview { display: block; width: 100%; height: auto; aspect-ratio: 1.65; object-fit: cover; object-position: 50% 20%; }
 @media (min-width: 760px) {
   .poster-stage { aspect-ratio: 1 / 1.12; }

@@ -2,6 +2,18 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
   const canvas = root.querySelector("#poster-plot");
   const slider = root.querySelector("#poster-scrubber");
   const marker = root.querySelector(".poster-marker");
+  const specialToggle = root.querySelector("#poster-special-days");
+  const annotations = root.querySelector(".poster-annotations");
+  const dateCard = root.querySelector(".poster-date");
+  const birthdays = {
+    "03-02": { label: "Sophie’s birthday", color: "#ffc4a6" },
+    "07-11": { label: "Tal’s birthday", color: "#aee7f8" },
+    "07-26": { label: "Miri’s birthday", color: "#ffc0df" },
+    "09-14": { label: "Avi’s birthday", color: "#b8ebcb" }
+  };
+  const specialDateText = new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC", month: "long", day: "numeric", year: "numeric"
+  });
   const todayButton = root.querySelector("#poster-today");
   const ruler = root.querySelector(".poster-ruler");
   const yearNav = root.querySelector(".poster-year-nav");
@@ -61,12 +73,88 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
     frame = requestAnimationFrame(fly);
   }
 
+  function drawSpecialDays(context, width, height, noteHeight, noteInset) {
+    const { entries } = state;
+    const days = [];
+    let earliest = 0;
+    let latest = 0;
+    entries.forEach((entry, index) => {
+      const birthday = birthdays[entry.iso.slice(5)];
+      if (birthday) days.push({ ...birthday, index });
+      if (clockSeconds(entry) < clockSeconds(entries[earliest])) earliest = index;
+      if (clockSeconds(entry) > clockSeconds(entries[latest])) latest = index;
+    });
+    days.push({ label: "Earliest sunset", color: "#d5c6ff", index: earliest });
+    days.push({ label: "Latest sunset", color: "#ffe083", index: latest });
+    days.sort((a, b) => clockSeconds(entries[a.index]) - clockSeconds(entries[b.index]));
+
+    const split = Math.ceil(days.length / 2);
+    const rows = [days.slice(split), days.slice(0, split)];
+    const content = document.createDocumentFragment();
+    const targets = [];
+
+    rows.forEach((row, rowIndex) => {
+      row.sort((a, b) => a.index - b.index);
+      const room = (width - 6) / row.length;
+      const top = rowIndex === 0 ? noteInset : height - noteHeight;
+      row.forEach(({ label, index, color }, column) => {
+        const entry = entries[index];
+        const point = plot.points[plot.dayPoints[index]];
+        const noteX = 3 + (column + .5) * room;
+        const note = document.createElement("button");
+        note.type = "button";
+        note.className = "poster-note";
+        note.textContent = label;
+        note.setAttribute("aria-label", label + ", " + specialDateText.format(entry.date));
+        note.dataset.dayIndex = index;
+        note.style.cssText = `--note-color: ${color}; left: ${noteX}px; top: ${top}px; width: ${room - 3}px; height: ${noteHeight}px`;
+        content.append(note);
+
+        const startY = rowIndex === 0 ? top + noteHeight - 1 : top + 1;
+        const bendY = (startY + point.y) / 2;
+        const angle = Math.atan2(point.y - bendY, point.x - noteX);
+        const tipX = point.x - 8 * Math.cos(angle);
+        const tipY = point.y - 8 * Math.sin(angle);
+        context.strokeStyle = color + "ab";
+        context.lineWidth = 1.15;
+        context.lineCap = "round";
+        context.beginPath();
+        context.moveTo(noteX, startY);
+        context.quadraticCurveTo(noteX, bendY, tipX, tipY);
+        for (const wing of [-.6, .6]) {
+          context.moveTo(tipX, tipY);
+          context.lineTo(tipX - 5 * Math.cos(angle + wing), tipY - 5 * Math.sin(angle + wing));
+        }
+        context.stroke();
+
+        const star = document.createElement("span");
+        star.className = "poster-note-star";
+        star.setAttribute("aria-hidden", "true");
+        star.textContent = "✦";
+        star.style.cssText = `--note-color: ${color}; left: ${point.x}px; top: ${point.y}px`;
+        content.append(star);
+        targets.push({ x: point.x, y: point.y, index });
+      });
+    });
+    annotations.replaceChildren(content);
+    return targets;
+  }
+
+  function updateSpecialSelection(index) {
+    for (const note of annotations.querySelectorAll("button")) {
+      if (Number(note.dataset.dayIndex) === index) note.setAttribute("aria-current", "date");
+      else note.removeAttribute("aria-current");
+    }
+  }
+
   function paint() {
     if (!state) return;
-    const { width, height } = canvas.getBoundingClientRect();
+    const { width, height, top: canvasTop } = canvas.getBoundingClientRect();
     if (width < 110 || height < 70) return;
     const { entries, selectedIndex, mode, today } = state;
-    const key = [entries[0].iso, entries.at(-1).iso, mode, today, width, height, window.devicePixelRatio].join(":");
+    const showSpecial = specialToggle.checked;
+    const noteInset = showSpecial ? Math.max(0, Math.ceil(dateCard.getBoundingClientRect().bottom - canvasTop + 4)) : 0;
+    const key = [entries[0].iso, entries.at(-1).iso, mode, today, width, height, window.devicePixelRatio, showSpecial, noteInset].join(":");
     if (key !== drawn) {
       drawn = key;
       const mobile = width < 430;
@@ -77,8 +165,9 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
       context.scale(scale, scale);
       const left = mobile ? 31 : 47;
       const right = width - (mobile ? 9 : 13);
-      const top = mobile ? 8 : 10;
-      const bottom = height - (mobile ? 18 : 25);
+      const noteHeight = showSpecial ? (mobile ? 25 : 31) : 0;
+      const top = (mobile ? 8 : 10) + noteHeight + noteInset;
+      const bottom = height - (mobile ? 18 : 25) - noteHeight;
       const step = (right - left) / (entries.length - 1);
       const x = (index) => left + index * step;
       const y = (seconds) => bottom - (seconds / 3600 - 16.5) / 4.5 * (bottom - top);
@@ -147,7 +236,13 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
         section.push(addPoint(x(index), y(seconds)));
       });
       stroke(section, "#ffcd80", mobile ? 2 : 3);
-      plot = { left, step, points, dayPoints };
+      plot = { left, step, points, dayPoints, targets: [] };
+      if (showSpecial) {
+        plot.targets = drawSpecialDays(context, width, height, noteHeight, noteInset);
+        updateSpecialSelection(selectedIndex);
+      } else {
+        annotations.replaceChildren();
+      }
       stopFlight();
       placeSun(points[dayPoints[selectedIndex]].distance);
       return true;
@@ -172,8 +267,20 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
 
   function pickPointer(event, drag) {
     if (!plot) return;
-    const offset = event.clientX - canvas.getBoundingClientRect().left;
-    const index = Math.max(0, Math.min(state.entries.length - 1, Math.round((offset - plot.left) / plot.step)));
+    const bounds = canvas.getBoundingClientRect();
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    let index = Math.max(0, Math.min(state.entries.length - 1, Math.round((x - plot.left) / plot.step)));
+    if (!drag) {
+      let nearest = 18;
+      for (const target of plot.targets) {
+        const distance = Math.hypot(x - target.x, y - target.y);
+        if (distance < nearest) {
+          nearest = distance;
+          index = target.index;
+        }
+      }
+    }
     chooseDay(index, drag);
   }
 
@@ -196,6 +303,14 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
     });
   }
 
+  specialToggle.addEventListener("change", () => {
+    root.classList.toggle("has-special-days", specialToggle.checked);
+    paint();
+  });
+  annotations.addEventListener("click", (event) => {
+    const note = event.target.closest("button");
+    if (note) chooseDay(Number(note.dataset.dayIndex));
+  });
   slider.addEventListener("input", () => chooseDay(Number(slider.value), true));
   todayButton.addEventListener("click", () => selectDate(state.today));
   previousYear.addEventListener("click", () => selectYear(state.selected.year - 1));
@@ -232,7 +347,10 @@ window.createSunsetPoster = function createSunsetPoster(root, { selectDate, sele
       slider.value = selectedIndex;
       slider.setAttribute("aria-valuetext", currentLabel);
       todayButton.disabled = !today;
-      if (!paint() && plot && previous?.selectedIndex !== selectedIndex) moveSun(selectedIndex);
+      if (!paint() && plot && previous?.selectedIndex !== selectedIndex) {
+        moveSun(selectedIndex);
+        if (specialToggle.checked) updateSpecialSelection(selectedIndex);
+      }
     }
   };
 };

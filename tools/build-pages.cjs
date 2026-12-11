@@ -15,7 +15,7 @@ function head(title, base) {
 <title>${title}</title>
 <link rel="icon" href="${base}assets/sunset.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${base}assets/icon-192.png">
-<link rel="stylesheet" href="${base}assets/style.css?v=poster-range">
+<link rel="stylesheet" href="${base}assets/style.css?v=special-days">
 </head>`;
 }
 
@@ -68,6 +68,7 @@ function livingPoster(base) {
       </div>
       <div class="poster-graph">
         <canvas id="poster-plot" aria-hidden="true"></canvas>
+        <div class="poster-annotations" role="group" aria-label="Special days on the poster"></div>
         <div class="poster-marker" aria-hidden="true"><span></span></div>
       </div>
       <div class="poster-date">
@@ -86,6 +87,7 @@ function livingPoster(base) {
         <label><input type="radio" name="poster-view" value="year" checked><span>Year view</span></label>
         <label><input type="radio" name="poster-view" value="today"><span>From today</span></label>
       </fieldset>
+      <label class="poster-special-toggle"><input type="checkbox" id="poster-special-days"> <span>Special days</span></label>
       <p id="poster-instructions">Drag the graph or slider.</p>
       ${yearControl}
     </div>
@@ -140,8 +142,8 @@ ${header(base)}
 </main>
 <noscript>Enable JavaScript to explore the sunset calendar.</noscript>
 <script src="${base}assets/sunsets.js" defer></script>
-${design.poster ? `<script src="${base}assets/living-poster.js?v=poster-range" defer></script>` : ""}
-<script src="${base}assets/app.js?v=poster-range" defer></script>
+${design.poster ? `<script src="${base}assets/living-poster.js?v=special-days" defer></script>` : ""}
+<script src="${base}assets/app.js?v=special-days" defer></script>
 </body></html>
 `;
 }
